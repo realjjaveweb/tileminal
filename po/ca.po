@@ -1,0 +1,217 @@
+# Catalan translation of tileminal.
+# Copyright (C) 2026 the tileminal authors
+# This file is distributed under the same license as the tileminal package.
+#
+# Adolfo Jayme Barrientos <fito@libreoffice.org>, 2026
+#
+# Translators: see CONTRIBUTING.md in the source tree for how to add a language.
+msgid ""
+msgstr ""
+"Project-Id-Version: tileminal\n"
+"Report-Msgid-Bugs-To: https://github.com/realjjaveweb/tileminal/issues\n"
+"POT-Creation-Date: 2026-11-28 00:00+0000\n"
+"PO-Revision-Date: 2026-12-02 22:36-0600\n"
+"Last-Translator: Adolfo Jayme Barrientos <fitojb@ubuntu.com>\n"
+"Language-Team: Catalan <tradgnome@softcatala.org>\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
+
+#: src/tileminal/app.py:67
+msgid "Start without restoring the last session"
+msgstr "Inicia sense restaurar la darrera sessió"
+
+#: src/tileminal/app.py:74
+msgid "Open a new window in this directory"
+msgstr "Obre una finestra nova en aquest directori"
+
+#: src/tileminal/app.py:82
+msgid "Open a session file as a tab (repeatable)"
+msgstr "Obre un fitxer de sessió com a pestanya (repetible)"
+
+#: src/tileminal/history.py:25
+msgid "Pane"
+msgstr "Panell"
+
+#: src/tileminal/history.py:25 src/tileminal/history.py:98
+msgid "Tab"
+msgstr "Pestanya"
+
+#: src/tileminal/history.py:25
+msgid "Window"
+msgstr "Finestra"
+
+#: src/tileminal/history.py:45
+msgid "side by side"
+msgstr "costat per costat"
+
+#: src/tileminal/history.py:45
+msgid "stacked"
+msgstr "apilats"
+
+#: src/tileminal/history.py:33
+msgid "Window, {count} tab"
+msgid_plural "Window, {count} tabs"
+msgstr[0] "Finestra, {count} pestanya"
+msgstr[1] "Finestra, {count} pestanyes"
+
+#: src/tileminal/history.py:57 src/tileminal/window.py:113
+#: src/tileminal/window.py:95
+msgid "Recently Closed"
+msgstr "Tancats recentment"
+
+#: src/tileminal/history.py:63
+msgid "Clear List"
+msgstr "Neteja la llista"
+
+#: src/tileminal/history.py:67
+msgid "Nothing closed yet"
+msgstr "Encara no s'ha tancat res"
+
+#: src/tileminal/pane.py:55 src/tileminal/window.py:69
+#: src/tileminal/window.py:189
+msgid "Rename…"
+msgstr "Canvia el nom…"
+
+#: src/tileminal/pane.py:65 src/tileminal/pane.py:85
+msgid "Maximize"
+msgstr "Maximitza"
+
+#: src/tileminal/pane.py:439
+msgid "_Copy"
+msgstr "_Copia"
+
+#: src/tileminal/pane.py:440
+msgid "_Paste"
+msgstr "_Enganxa"
+
+#: src/tileminal/pane.py:442
+msgid "Split _Right"
+msgstr "Divideix a la _dreta"
+
+#: src/tileminal/pane.py:443
+msgid "Split _Down"
+msgstr "Divideix a _sota"
+
+#: src/tileminal/pane.py:445
+msgid "Close _Pane"
+msgstr "Tanca el pa_nell"
+
+#: src/tileminal/pane.py:67
+msgid "Close"
+msgstr "Tanca"
+
+#: src/tileminal/pane.py:69
+msgid "Split Down"
+msgstr "Divideix a sota"
+
+#: src/tileminal/pane.py:71
+msgid "Split Right"
+msgstr "Divideix a la dreta"
+
+#: src/tileminal/pane.py:85
+msgid "Restore"
+msgstr "Restaura"
+
+#: src/tileminal/pane.py:436
+msgid "_Open Link"
+msgstr "_Obre l'enllaç"
+
+#: src/tileminal/pane.py:437
+msgid "Copy _Link"
+msgstr "Copia l'en_llaç"
+
+#: src/tileminal/pane.py:423
+msgid "Cannot open {link}: {error}"
+msgstr "No es pot obrir {link}: {error}"
+
+#: src/tileminal/session_files.py:22
+msgid "Open Tilix Session"
+msgstr "Obre una sessió de Tilix"
+
+#: src/tileminal/session_files.py:22
+msgid "_Open"
+msgstr "_Obre"
+
+#: src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
+msgid "_Cancel"
+msgstr "_Cancel·la"
+
+#: src/tileminal/session_files.py:25
+msgid "Tilix session (*.json)"
+msgstr "Sessió del Tilix (*.json)"
+
+#: src/tileminal/session_files.py:52
+msgid "Save Tab as Tilix Session"
+msgstr "Desa la pestanya com a sessió del Tilix"
+
+#: src/tileminal/session_files.py:52
+msgid "_Save"
+msgstr "_Desa"
+
+#: src/tileminal/session_files.py:61
+msgid "Cannot save the session"
+msgstr "No s'ha pogut desar la sessió"
+
+#: src/tileminal/session_files.py:39
+msgid "Cannot open {name}"
+msgstr "No es pot obrir {name}"
+
+#: src/tileminal/widgets.py:41
+msgid "Empty shows the terminal title"
+msgstr "Si és buit, mostra el títol del terminal"
+
+#: src/tileminal/window.py:197
+msgid "Close Tab"
+msgstr "Tanca la pestanya"
+
+#: src/tileminal/window.py:82
+msgid "Split Right (Ctrl+Shift+E)"
+msgstr "Divideix a la dreta (Ctrl+Maj+E)"
+
+#: src/tileminal/window.py:83
+msgid "Split Down (Ctrl+Shift+O)"
+msgstr "Divideix a sota (Ctrl+Maj+O)"
+
+#: src/tileminal/window.py:84
+msgid "New Tab (Ctrl+Shift+T)"
+msgstr "Pestanya nova (Ctrl+Maj+T)"
+
+#: src/tileminal/window.py:95
+msgid "New Window"
+msgstr "Finestra nova"
+
+#: src/tileminal/window.py:97
+msgid "Open Tilix Session…"
+msgstr "Obre una sessió del Tilix…"
+
+#: src/tileminal/window.py:98
+msgid "Save Tab as Tilix Session…"
+msgstr "Desa la pestanya com a sessió del Tilix…"
+
+#: src/tileminal/window.py:100
+msgid "Zoom In"
+msgstr "Amplia"
+
+#: src/tileminal/window.py:100
+msgid "Zoom Out"
+msgstr "Redueix"
+
+#: src/tileminal/window.py:100
+msgid "Normal Size"
+msgstr "Mida normal"
+
+#: src/tileminal/window.py:101
+msgid "Open Config File"
+msgstr "Obre el fitxer de configuració"
+
+#: src/tileminal/window.py:101
+msgid "Reload Config"
+msgstr "Torna a carregar la configuració"
+
+#: src/tileminal/window.py:102
+msgid "Quit All"
+msgstr "Surt de tot"
