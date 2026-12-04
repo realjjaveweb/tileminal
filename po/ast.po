@@ -1,0 +1,217 @@
+# Asturian translation of tileminal.
+# Copyright (C) 2026 the tileminal authors
+# This file is distributed under the same license as the tileminal package.
+#
+# Adolfo Jayme Barrientos <fito@libreoffice.org>, 2026
+#
+# Translators: see CONTRIBUTING.md in the source tree for how to add a language.
+msgid ""
+msgstr ""
+"Project-Id-Version: tileminal\n"
+"Report-Msgid-Bugs-To: https://github.com/realjjaveweb/tileminal/issues\n"
+"POT-Creation-Date: 2026-11-28 00:00+0000\n"
+"PO-Revision-Date: 2026-12-02 22:36-0600\n"
+"Last-Translator: Adolfo Jayme Barrientos <fitojb@ubuntu.com>\n"
+"Language-Team: Asturian <alministrador@softastur.org>\n"
+"Language: ast\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
+
+#: src/tileminal/app.py:67
+msgid "Start without restoring the last session"
+msgstr "Aniciar ensin restaurar la cabera sesión"
+
+#: src/tileminal/app.py:74
+msgid "Open a new window in this directory"
+msgstr "Abrir una ventana nueva nesti direutoriu"
+
+#: src/tileminal/app.py:82
+msgid "Open a session file as a tab (repeatable)"
+msgstr "Abrir un ficheru de sesión como llingüeta (repetible)"
+
+#: src/tileminal/history.py:25
+msgid "Pane"
+msgstr "Panel"
+
+#: src/tileminal/history.py:25 src/tileminal/history.py:98
+msgid "Tab"
+msgstr "Llingüeta"
+
+#: src/tileminal/history.py:25
+msgid "Window"
+msgstr "Ventana"
+
+#: src/tileminal/history.py:45
+msgid "side by side"
+msgstr "llau a llau"
+
+#: src/tileminal/history.py:45
+msgid "stacked"
+msgstr "apilaos"
+
+#: src/tileminal/history.py:33
+msgid "Window, {count} tab"
+msgid_plural "Window, {count} tabs"
+msgstr[0] "Ventana, {count} llingüeta"
+msgstr[1] "Ventana, {count} llingüetes"
+
+#: src/tileminal/history.py:57 src/tileminal/window.py:113
+#: src/tileminal/window.py:95
+msgid "Recently Closed"
+msgstr "Zarraos apocayá"
+
+#: src/tileminal/history.py:63
+msgid "Clear List"
+msgstr "Llimpiar la llista"
+
+#: src/tileminal/history.py:67
+msgid "Nothing closed yet"
+msgstr "Entá nun se zarró nada"
+
+#: src/tileminal/pane.py:55 src/tileminal/window.py:69
+#: src/tileminal/window.py:189
+msgid "Rename…"
+msgstr "Renomar…"
+
+#: src/tileminal/pane.py:65 src/tileminal/pane.py:85
+msgid "Maximize"
+msgstr "Maximizar"
+
+#: src/tileminal/pane.py:439
+msgid "_Copy"
+msgstr "_Copiar"
+
+#: src/tileminal/pane.py:440
+msgid "_Paste"
+msgstr "A_pegar"
+
+#: src/tileminal/pane.py:442
+msgid "Split _Right"
+msgstr "Dixebra a la d_recha"
+
+#: src/tileminal/pane.py:443
+msgid "Split _Down"
+msgstr "Dixebra p'a_baxo"
+
+#: src/tileminal/pane.py:445
+msgid "Close _Pane"
+msgstr "Zarrar pa_nel"
+
+#: src/tileminal/pane.py:67
+msgid "Close"
+msgstr "Zarrar"
+
+#: src/tileminal/pane.py:69
+msgid "Split Down"
+msgstr "Dixebra p'abaxo"
+
+#: src/tileminal/pane.py:71
+msgid "Split Right"
+msgstr "Dixebra a la drecha"
+
+#: src/tileminal/pane.py:85
+msgid "Restore"
+msgstr "Restaurar"
+
+#: src/tileminal/pane.py:436
+msgid "_Open Link"
+msgstr "_Abrir enllaz"
+
+#: src/tileminal/pane.py:437
+msgid "Copy _Link"
+msgstr "Copiar en_llaz"
+
+#: src/tileminal/pane.py:423
+msgid "Cannot open {link}: {error}"
+msgstr "Nun se pue abrir {link}: {error}"
+
+#: src/tileminal/session_files.py:22
+msgid "Open Tilix Session"
+msgstr "Abrir sesión de Tilix"
+
+#: src/tileminal/session_files.py:22
+msgid "_Open"
+msgstr "_Abrir"
+
+#: src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
+msgid "_Cancel"
+msgstr "_Encaboxar"
+
+#: src/tileminal/session_files.py:25
+msgid "Tilix session (*.json)"
+msgstr "Sesión de Tilix (*.json)"
+
+#: src/tileminal/session_files.py:52
+msgid "Save Tab as Tilix Session"
+msgstr "Guardar llingüeta como sesión de Tilix"
+
+#: src/tileminal/session_files.py:52
+msgid "_Save"
+msgstr "_Guardar"
+
+#: src/tileminal/session_files.py:61
+msgid "Cannot save the session"
+msgstr "Nun se pue guardar la sesión"
+
+#: src/tileminal/session_files.py:39
+msgid "Cannot open {name}"
+msgstr "Nun se pue abrir {name}"
+
+#: src/tileminal/widgets.py:41
+msgid "Empty shows the terminal title"
+msgstr "Si se dexa baleru, amuesa'l títulu de la terminal"
+
+#: src/tileminal/window.py:197
+msgid "Close Tab"
+msgstr "Zarrar llingüeta"
+
+#: src/tileminal/window.py:82
+msgid "Split Right (Ctrl+Shift+E)"
+msgstr "Dixebra a la derecha (Ctrl+Mayús+E)"
+
+#: src/tileminal/window.py:83
+msgid "Split Down (Ctrl+Shift+O)"
+msgstr "Dixebra p'abaxo (Ctrl+Mayús+O)"
+
+#: src/tileminal/window.py:84
+msgid "New Tab (Ctrl+Shift+T)"
+msgstr "Llingüeta nueva (Ctrl+Mayús+T)"
+
+#: src/tileminal/window.py:95
+msgid "New Window"
+msgstr "Ventana nueva"
+
+#: src/tileminal/window.py:97
+msgid "Open Tilix Session…"
+msgstr "Abrir sesión de Tilix…"
+
+#: src/tileminal/window.py:98
+msgid "Save Tab as Tilix Session…"
+msgstr "Guardar llingüeta como sesión de Tilix…"
+
+#: src/tileminal/window.py:100
+msgid "Zoom In"
+msgstr "Ampliar"
+
+#: src/tileminal/window.py:100
+msgid "Zoom Out"
+msgstr "Amenorgar"
+
+#: src/tileminal/window.py:100
+msgid "Normal Size"
+msgstr "Tamañu normal"
+
+#: src/tileminal/window.py:101
+msgid "Open Config File"
+msgstr "Abrir ficheru de configuración"
+
+#: src/tileminal/window.py:101
+msgid "Reload Config"
+msgstr "Recargar configuración"
+
+#: src/tileminal/window.py:102
+msgid "Quit All"
+msgstr "Colar de too"
