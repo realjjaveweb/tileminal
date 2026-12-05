@@ -5,6 +5,12 @@
 Star it, watch it, follow it, Share it with a friend! :-) If we can gather sufficient user base,
 <br>we may actually get to release this as a **snap package**! :-)
 
+Tileminal is made by an indie developer, in spare time. If it makes your days a little easier, please consider
+[supporting it on Ko-fi](https://ko-fi.com/javeweb): a small monthly support is what lets me keep working on it
+in the long run. A one-time coffee (or a car, or a house :-)) is very welcome too. Thank you! :-)
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/javeweb)
+
 ---
 
 
