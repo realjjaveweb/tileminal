@@ -24,6 +24,7 @@
   <launchable type="desktop-id">io.github.realjjaveweb.Tileminal.desktop</launchable>
   <url type="homepage">https://github.com/realjjaveweb/tileminal</url>
   <url type="bugtracker">https://github.com/realjjaveweb/tileminal/issues</url>
+  <url type="donation">https://ko-fi.com/javeweb</url>
   <screenshots>
     <screenshot type="default">
       <caption>Two tabs, one of them split into three terminals</caption>

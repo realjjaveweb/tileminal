@@ -97,6 +97,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
                 (_('Open Tilix Session…'), 'win.open-session-file'),
                 (_('Save Tab as Tilix Session…'), 'win.save-session-file'),
             ],
+            [(_('Search…'), 'win.search')],
             [(_('Zoom In'), 'win.zoom-in'), (_('Zoom Out'), 'win.zoom-out'), (_('Normal Size'), 'win.zoom-reset')],
             [(_('Open Config File'), 'app.open-config'), (_('Reload Config'), 'app.reload-config')],
             [(_('Quit All'), 'app.quit')],
@@ -114,6 +115,11 @@ class TerminalWindow(Gtk.ApplicationWindow):
         self.history_button.set_action_name('win.show-closed')
         self.header.pack_end(self.history_button)
 
+        search_button = Gtk.Button.new_from_icon_name('tileminal-search-symbolic', Gtk.IconSize.BUTTON)
+        search_button.set_tooltip_text(_('Search (Ctrl+Shift+F)'))
+        search_button.set_action_name('win.toggle-search')
+        self.header.pack_end(search_button)
+
     def _add_actions(self) -> None:
         actions: dict[str, Callable[[], object]] = {
             'new-tab': lambda: self.add_tab(cwd=self.current_cwd()),
@@ -124,6 +130,8 @@ class TerminalWindow(Gtk.ApplicationWindow):
             'close-pane': lambda: self.close_pane(self.active_pane()),
             'open-session-file': lambda: open_session_file(self),
             'save-session-file': lambda: save_session_file(self),
+            'search': self.search,
+            'toggle-search': self.toggle_search,
             'zoom-in': lambda: self.zoom(1),
             'zoom-out': lambda: self.zoom(-1),
             'zoom-reset': lambda: self.zoom(0),
@@ -338,6 +346,16 @@ class TerminalWindow(Gtk.ApplicationWindow):
         if pane is not None:
             pane.zoom(step)
 
+    def search(self) -> None:
+        pane = self.active_pane()
+        if pane is not None:
+            pane.search()
+
+    def toggle_search(self) -> None:
+        pane = self.active_pane()
+        if pane is not None:
+            pane.toggle_search()
+
     def focus_direction(self, direction: Direction) -> None:
         pane, tab = self.active_pane(), self.current_tab()
         current = widget_rect(pane, self) if pane is not None else None
@@ -401,6 +419,13 @@ class TerminalWindow(Gtk.ApplicationWindow):
             if action is not None:
                 action()
                 return True
+        elif state in (0, SHIFT) and key == 'f3':
+            # As in other apps: F3 goes down to the next match, Shift+F3 up to the previous one. Only while
+            # searching, so that programs in the terminal (mc, htop) still get the key otherwise.
+            pane = self.active_pane()
+            if pane is not None and pane.search_bar.is_open():
+                pane.search_bar.step(older=state == SHIFT)
+                return True
         elif state == CTRL:
             if key in ZOOM_KEYS:
                 self.zoom(ZOOM_KEYS[key])
@@ -432,8 +457,10 @@ class TerminalWindow(Gtk.ApplicationWindow):
             'page_up': lambda: self.move_tab(-1),
             'page_down': lambda: self.move_tab(1),
             'plus': lambda: self.zoom(1),
+            'f': self.search,
         }
-        if pane is not None:
+        # While typing in the search bar, copy and paste belong to its entry
+        if pane is not None and not isinstance(self.get_focus(), Gtk.Editable):
             shortcuts['c'] = pane.copy
             shortcuts['v'] = pane.paste
         return shortcuts

@@ -67,6 +67,7 @@ module = [
     "tileminal.history",
     "tileminal.layout",
     "tileminal.pane",
+    "tileminal.search",
     "tileminal.session_files",
     "tileminal.style",
     "tileminal.widgets",

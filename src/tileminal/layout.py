@@ -168,6 +168,7 @@ def build_tree(app: Application, node: Node) -> Pane | Split:
             pane_id=node.get('uuid'),
             profile=node.get('profile'),
             custom_title=title if isinstance(title, str) else '',
+            search_state=node.get('search'),
         )
     orientation = Gtk.Orientation.HORIZONTAL if node['orientation'] == 0 else Gtk.Orientation.VERTICAL
     return Split(orientation, build_tree(app, node['child1']), build_tree(app, node['child2']), node_ratio(node))

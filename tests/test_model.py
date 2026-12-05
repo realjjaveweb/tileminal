@@ -3,7 +3,16 @@ from typing import Any
 import pytest
 
 from tileminal.files import HOME
-from tileminal.model import Node, node_panes, node_ratio, pane_name, renew_ids, validate_node, validate_tab
+from tileminal.model import (
+    Node,
+    node_panes,
+    node_ratio,
+    pane_name,
+    renew_ids,
+    validate_node,
+    validate_tab,
+    without_searches,
+)
 
 
 def terminal(directory: str, uuid: str = 'id') -> Node:
@@ -86,3 +95,13 @@ def test_renew_ids() -> None:
     ids = {pane['uuid'] for pane in node_panes(layout)}
     assert len(ids) == 2
     assert 'same' not in ids
+
+
+def test_shared_session_files_leave_out_searches() -> None:
+    searched = {**terminal('/a', 'a'), 'search': {'text': 'secret'}}
+    tab = {'type': 'Session', 'child': split(0, searched, terminal('/b', 'b'))}
+    cleaned = without_searches(tab)
+    assert 'search' not in cleaned['child']['child1']
+    assert cleaned['child']['child1']['directory'] == '/a'
+    # The layout in use keeps it
+    assert searched['search'] == {'text': 'secret'}

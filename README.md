@@ -5,6 +5,12 @@
 Star it, watch it, follow it, Share it with a friend! :-) If we can gather sufficient user base,
 <br>we may actually get to release this as a **snap package**! :-)
 
+Tileminal is made by an indie developer, in spare time. If it makes your days a little easier, please consider
+[supporting it on Ko-fi](https://ko-fi.com/javeweb): a small monthly support is what lets me keep working on it
+in the long run. A one-time coffee (or a car, or a house :-)) is very welcome too. Thank you! :-)
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/javeweb)
+
 ---
 
 
@@ -44,6 +50,12 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
   side, or in the middle to swap the two.
 - **Rename** a tab or a terminal with the little ⌄ next to its title. Leave the name empty to go back to the
   terminal's own title.
+- **Search** text in a terminal with Ctrl+Shift+F: it searches the screen and the scrollback as you type, with
+  toggles for matching case, whole words and regular expressions. It shows which match you are on, for example
+  "3 of 12", and asks in a dialog before continuing from the other end after the last one. Each terminal
+  remembers its last search.
+- **Zoom** the terminal you are in with Ctrl+Plus and Ctrl+Minus, and go back to normal size with Ctrl+0 (also in
+  the menu). Every terminal keeps its own zoom.
 - **Reopen** something you closed by accident with the clock button, or Ctrl+Shift+Z for the last one.
 - **Quit All** (in the menu, or *Quit* on the dock icon) closes everything and brings all of it back next time.
 - **Save a tab** to a file, or open one as a new tab, from the menu - handy for layouts you set up often.
@@ -63,7 +75,8 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
 | Ctrl+Shift+Q | Close window |
 | Ctrl+Shift+Z | Reopen the last closed terminal, tab or window |
 | Ctrl+Shift+C / Ctrl+Shift+V | Copy / paste |
-| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zoom |
+| Ctrl+Shift+F | Search in the terminal: Enter or F3 for the next match down, Shift+Enter or Shift+F3 for the previous one up, Esc to close, or use the search button |
+| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zoom in / zoom out / normal size |
 
 Ctrl+click opens links. Double-click a tab to rename it, middle-click to close it.
 

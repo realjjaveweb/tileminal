@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from tileminal._gi import Gtk
 from tileminal.files import replace_verified
 from tileminal.i18n import _
-from tileminal.model import renew_ids, validate_tab
+from tileminal.model import renew_ids, validate_tab, without_searches
 
 if TYPE_CHECKING:
     from tileminal.window import TerminalWindow
@@ -54,7 +54,7 @@ def save_session_file(window: TerminalWindow) -> None:
     dialog.set_do_overwrite_confirmation(True)
     dialog.set_current_name('session.json')
     if dialog.run() == Gtk.ResponseType.ACCEPT:
-        text = json.dumps(tab.to_data(with_size=True), indent=4) + '\n'
+        text = json.dumps(without_searches(tab.to_data(with_size=True)), indent=4) + '\n'
         try:
             replace_verified(Path(dialog.get_filename()), text)
         except OSError as e:

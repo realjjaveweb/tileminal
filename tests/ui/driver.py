@@ -20,9 +20,9 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 
-from tileminal._gi import Gdk, GLib, Gtk  # noqa: E402
+from tileminal._gi import Gdk, GLib, Gtk, Vte  # noqa: E402
 from tileminal.app import Application  # noqa: E402
-from tileminal.layout import Split  # noqa: E402
+from tileminal.layout import Split, build_tree  # noqa: E402
 from tileminal.pane import Pane  # noqa: E402
 from tileminal.session_files import load_session_file  # noqa: E402
 from tileminal.window import TerminalWindow  # noqa: E402
@@ -320,6 +320,267 @@ def shortcuts(app: Application) -> Iterator[Wait]:
     press_keys(window, '0', ctrl)
     results['zoom_reset'] = pane.font_scale
     results['typing_passes_through'] = press_keys(window, 'e', Gdk.ModifierType(0))
+    report(**results)
+    logout(app)
+
+
+# --- search
+
+
+def all_buttons(widget: Gtk.Widget) -> Iterator[Gtk.Button]:
+    if isinstance(widget, Gtk.Button):
+        yield widget
+    if isinstance(widget, Gtk.Container):
+        for child in widget.get_children():
+            yield from all_buttons(child)
+
+
+@scenario
+def search(app: Application) -> Iterator[Wait]:
+    window = first(app)
+    ctrl, shift = Gdk.ModifierType.CONTROL_MASK, Gdk.ModifierType.SHIFT_MASK
+    yield until_settled(app)
+    pane = window.active_pane()
+    assert pane is not None
+    bar = pane.search_bar
+    # More lines than the screen shows, so the matches are spread over the scrollback too
+    pane.term.feed(b'needle 1\r\nhay\r\nNeedle 2\r\nhay\r\nneedle 3\r\n' + b'filler\r\n' * 40)
+
+    def selected() -> str | None:
+        return str(pane.term.get_text_selected(Vte.Format.TEXT)) if pane.term.get_has_selection() else None
+
+    def flagged() -> bool:
+        return bool(bar.entry.get_style_context().has_class('error'))
+
+    results: dict[str, Any] = {}
+    results['opens'] = [press_keys(window, 'F', ctrl | shift), bar.is_open()]
+    # The window's header button opens it too, also with a single terminal and so no pane header
+    bar.close()
+    button = next(b for b in all_buttons(window.header) if b.get_action_name() == 'win.toggle-search')
+    button.clicked()
+    results['header_button'] = [bar.is_open(), pane.header.get_visible(), button.get_visible()]
+    button.clicked()
+    results['header_button_again'] = bar.is_open()
+    button.clicked()
+    # The magnifier in the pane header toggles it the same way
+    pane_button = next(b for b in all_buttons(pane.header) if b.get_tooltip_text() == 'Search (Ctrl+Shift+F)')
+    pane_button.clicked()
+    closed_by_pane_button = bar.is_open()
+    pane_button.clicked()
+    results['pane_button'] = [closed_by_pane_button, bar.is_open()]
+    # The menu entry and the shortcut only open it: using them again keeps it open
+    menu_entries = [
+        (
+            str(section.get_item_attribute_value(i, 'label').unpack()),
+            str(section.get_item_attribute_value(i, 'action').unpack()),
+        )
+        for menu_button in all_buttons(window.header)
+        if isinstance(menu_button, Gtk.MenuButton)
+        for model in [menu_button.get_menu_model()]
+        for n in range(model.get_n_items())
+        for section in [model.get_item_link(n, 'section')]
+        if section is not None
+        for i in range(section.get_n_items())
+    ]
+    window.lookup_action('search').activate(None)
+    press_keys(window, 'F', ctrl | shift)
+    results['menu'] = [('Search…', 'win.search') in menu_entries, bar.is_open()]
+    # The terminal's context menu opens it too
+    bar.close()
+    # Kept in a variable: a menu that is let go of takes its items with it
+    context_menu = pane.build_context_menu(None)
+    context_item = next(
+        i
+        for i in context_menu.get_children()
+        if isinstance(i.get_child(), Gtk.Label) and i.get_child().get_label() == '_Search…'
+    )
+    context_item.activate()
+    results['context_menu'] = bar.is_open()
+    # No close button of its own: it would sit right below the pane's close button
+    results['own_close_button'] = any(
+        isinstance(b.get_image(), Gtk.Image) and b.get_image().get_icon_name()[0] == 'tileminal-close-symbolic'
+        for b in all_buttons(bar)
+    )
+    bar.regex_button.set_active(True)
+    bar.entry.set_text(r'needle \d')
+    yield Wait('the newest match to be selected', lambda: selected() == 'needle 3')
+    results['newest'] = selected()
+
+    results['count_first'] = bar.status.get_text()
+    older = []
+    for _step in range(2):
+        bar.find_older()
+        older.append(selected())
+    results['older'] = older
+    results['count_older'] = bar.status.get_text()
+
+    # At the oldest match a dialog asks before starting again from the newest
+    def answer(response: Gtk.ResponseType) -> None:
+        assert bar.dialog is not None, 'no question to answer'
+        bar.dialog.response(response)
+
+    bar.find_older()
+    dialog = bar.dialog
+    assert dialog is not None, 'no question at the oldest match'
+    results['asked_top'] = [selected(), dialog.get_property('text'), dialog.get_property('secondary-text')]
+    # A real modal dialog on top of the window, like a browser's confirm
+    results['dialog_modal'] = [dialog.get_modal(), dialog.get_transient_for() is window]
+    answer(Gtk.ResponseType.CANCEL)
+    results['cancelled'] = [selected(), bar.dialog is None]
+    # Asking again, not silently going on from the other end
+    bar.find_older()
+    results['asks_again'] = [selected(), bar.dialog is not None]
+    answer(Gtk.ResponseType.OK)
+    results['wrapped_top'] = [selected(), bar.status.get_text(), bar.dialog is None]
+    # Ctrl+G is not a search shortcut
+    before = selected()
+    results['ctrl_g'] = [press_keys(window, 'g', ctrl), selected() == before]
+    # Shift+F3 goes up to the previous (older) match, F3 down to the next (newer) one
+    bar.case_button.set_active(False)
+    bar.entry.set_text(r'needle \d')
+    yield Wait('the newest match', lambda: selected() == 'needle 3')
+    results['shift_f3'] = [press_keys(window, 'F3', shift), selected()]
+    results['f3'] = [press_keys(window, 'F3', Gdk.ModifierType(0)), selected()]
+
+    def press_enter(modifiers: Gdk.ModifierType) -> bool:
+        event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+        event.keyval = Gdk.keyval_from_name('Return')
+        event.state = modifiers
+        return bool(bar.on_key_press(bar.entry, event))
+
+    # Enter and Shift+Enter work like F3 and Shift+F3
+    results['shift_enter'] = [press_enter(shift), selected()]
+    results['enter'] = [press_enter(Gdk.ModifierType(0)), selected()]
+    bar.find_newer()
+    assert bar.dialog is not None, 'no question at the newest match'
+    results['asked_bottom'] = [bar.dialog.get_property('text'), bar.dialog.get_property('secondary-text')]
+    answer(Gtk.ResponseType.OK)
+    results['newer_wraps'] = [selected(), bar.status.get_text()]
+
+    bar.case_button.set_active(True)
+    match_case = [selected()]
+    bar.find_older()
+    match_case.append(selected())
+    results['match_case'] = match_case
+
+    bar.entry.set_text('zzz')
+    yield Wait('the missing text to be flagged', flagged)
+    style = bar.entry.get_style_context()
+
+    def error_color() -> Gdk.RGBA:
+        return style.get_color(style.get_state())
+
+    # Clearly red, not a dim mix with the text colour. The theme fades colours in, so wait for it.
+    yield Wait(
+        'the error colour to be red', lambda: error_color().red - max(error_color().green, error_color().blue) > 0.4
+    )
+    bar.entry.set_text(r'needle \d')
+    yield Wait('the flag to go away once there is a match', lambda: not flagged() and selected() == 'needle 3')
+    bar.entry.set_text('(')
+    yield Wait('the invalid expression to be flagged', flagged)
+
+    # Whole words: the capitalised match is part of a longer word, so only the plain one is left
+    pane.term.feed(b'cat\r\nCATalog\r\n' + b'filler\r\n' * 40)
+    bar.regex_button.set_active(False)
+    bar.case_button.set_active(False)
+    bar.entry.set_text('cat')
+    yield Wait('the newest match of the plain text', lambda: selected() == 'CAT')
+    bar.word_button.set_active(True)
+    results['whole_word'] = ['CAT', selected()]
+
+    bar.close()
+    results['closed'] = [bar.is_open(), pane.term.search_get_regex() is None, flagged()]
+    # With the bar closed, F3 belongs to the programs in the terminal (mc, htop)
+    results['f3_closed'] = [press_keys(window, 'F3', Gdk.ModifierType(0)), bar.is_open()]
+
+    # The text and the toggles are saved with the terminal and come back without starting a search
+    node = pane.to_node()
+    restored = build_tree(app, node)
+    assert isinstance(restored, Pane)
+    results['saved'] = node.get('search')
+    results['restored'] = [
+        restored.search_bar.entry.get_text(),
+        restored.search_bar.word_button.get_active(),
+        restored.search_bar.is_open(),
+    ]
+    # The entry reports the restored text a moment later; that must not start a search either
+    restored_bar = restored.search_bar
+    reported: list[bool] = []
+    restored_bar.entry.connect('search-changed', lambda _entry: reported.append(True))
+    yield Wait('the entry to report the restored text', lambda: bool(reported))
+    results['restore_searched'] = [
+        restored.term.search_get_regex() is not None,
+        restored_bar.entry.get_style_context().has_class('error'),
+    ]
+    # A question left open goes away with its terminal
+    restored_bar.ask_to_wrap(True)
+    question = restored_bar.dialog
+    assert question is not None, 'no question asked'
+    restored.closing = True
+    restored.destroy()
+    results['question_gone'] = [restored_bar.dialog is None, question.get_visible()]
+    bar.entry.set_text('')
+    bar.word_button.set_active(False)
+    results['untouched'] = pane.to_node().get('search')
+
+    # A match on the bottom row, where the prompt is, is counted too
+    bar.open()
+
+    def bottom_row() -> str:
+        adjustment = pane.term.get_vadjustment()
+        last = int(adjustment.get_upper()) - 1
+        text, _length = pane.term.get_text_range_format(Vte.Format.TEXT, last, 0, last, pane.term.get_column_count())
+        return str(text or '').strip()
+
+    yield Wait('the prompt on the bottom row', lambda: bottom_row() != '')
+    prompt = bottom_row()
+    bar.entry.set_text(prompt)
+    yield Wait('the prompt to be selected', lambda: selected() == prompt)
+    # The newest match is the last one, as in "3 of 3", and the count includes the bottom row
+    adjustment = pane.term.get_vadjustment()
+    everything = pane.term.get_text_range_format(
+        Vte.Format.TEXT, int(adjustment.get_lower()), 0, int(adjustment.get_upper()) - 1, pane.term.get_column_count()
+    )[0]
+    total = str(everything).lower().count(prompt.lower())
+    results['bottom_row'] = [bar.status.get_text(), total]
+    # Whole words know letters beyond English: "caf" is not a word in "café"
+    pane.term.feed('\r\ncafé\r\n'.encode())
+    bar.word_button.set_active(True)
+    bar.entry.set_text('caf')
+    yield Wait('no whole-word match inside café', flagged)
+    results['unicode_word'] = [selected(), bar.status.get_text()]
+
+    # An expression that backtracks without end: a notice says the matches are not counted, once
+    pane.term.feed(('a' * 40 + '!\r\n').encode() * 50)
+    bar.word_button.set_active(False)
+    bar.regex_button.set_active(True)
+    bar.entry.set_text(r'(a|aa)+$')
+    yield Wait('the notice about counting', lambda: bar.notice is not None)
+    notice = bar.notice
+    assert notice is not None
+    results['notice'] = [notice.get_title(), bar.status.get_text(), notice.get_header_bar() is not None]
+    notice.response(Gtk.ResponseType.OK)
+    bar.find_older()
+    results['notice_once'] = [bar.notice is None]
+
+    # Plain text is counted even with a huge number of matches
+    pane.term.feed((('zq ' * 40) + '\r\n').encode() * 12000)
+    bar.regex_button.set_active(False)
+    bar.entry.set_text('zq')
+    yield Wait('the newest of many matches', lambda: selected() == 'zq' and bar.status.get_text() != '')
+    results['many'] = [bar.status.get_text(), bar.notice is None]
+
+    # After clearing the scrollback (as `clear` does) only what came since is counted, also when far more
+    # lines were shown before than the scrollback keeps
+    pane.term.feed(b'\x1b[H\x1b[2J\x1b[3J' + b'zw\r\n' * 100)
+    yield Wait('the cleared output', lambda: bar.matches() is not None)
+    # Scrolled up, a new search still starts from the newest match at the bottom
+    adjustment = pane.term.get_vadjustment()
+    adjustment.set_value(adjustment.get_lower())
+    bar.entry.set_text('zw')
+    yield Wait('the newest match after clearing', lambda: selected() == 'zw' and bar.status.get_text() != '')
+    results['after_clear'] = bar.status.get_text()
+    results['at_bottom'] = adjustment.get_value() == adjustment.get_upper() - adjustment.get_page_size()
     report(**results)
     logout(app)
 

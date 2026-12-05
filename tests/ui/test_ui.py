@@ -5,7 +5,7 @@ folder between the runs, the way a user would close and reopen it.
 
 Tests run in parallel (``-n auto``) and never touch each other or the user's own setup: every test
 has its own home, config, state, data and cache folders and a plain bash, every app start gets its
-own D-Bus session, and every parallel worker its own display.
+own D-Bus session, and every test its own display.
 """
 
 from __future__ import annotations
@@ -73,7 +73,9 @@ def start_display() -> tuple[subprocess.Popen[str], str]:
     raise RuntimeError(f'no free Broadway display number between {first} and {first + DISPLAYS_PER_WORKER - 1}')
 
 
-@pytest.fixture(scope='module')
+# One per test: the display server can crash when an app quits while it is still drawing a lot of terminal
+# output, and that must not take the next test down with it
+@pytest.fixture
 def display() -> Iterator[str]:
     server, number = start_display()
     yield number
@@ -184,6 +186,57 @@ def test_shortcuts(run: Any) -> None:
     assert result['zoom'] == 1.1
     assert result['zoom_reset'] == 1.0
     assert result['typing_passes_through'] is False
+
+
+def test_search_in_terminal(run: Any) -> None:
+    result = run('search')
+    assert result['opens'] == [True, True]
+    assert result['header_button'] == [True, False, True]
+    # A second click closes it again
+    assert result['header_button_again'] is False
+    assert result['pane_button'] == [False, True]
+    assert result['menu'] == [True, True]
+    assert result['own_close_button'] is False
+    assert result['context_menu'] is True
+    assert result['dialog_modal'] == [True, True]
+    assert result['ctrl_g'] == [False, True]
+    assert result['newest'] == 'needle 3'
+    assert result['count_first'] == '3 of 3'
+    # Enter goes to older matches; at the oldest one the bar asks before continuing from the newest
+    assert result['older'] == ['Needle 2', 'needle 1']
+    assert result['count_older'] == '1 of 3'
+    assert result['asked_top'] == ['needle 1', 'Reached the top', 'Continue from the bottom?']
+    assert result['cancelled'] == ['needle 1', True]
+    assert result['asks_again'] == ['needle 1', True]
+    assert result['wrapped_top'] == ['needle 3', '3 of 3', True]
+    assert result['shift_f3'] == [True, 'Needle 2']
+    assert result['f3'] == [True, 'needle 3']
+    assert result['shift_enter'] == [True, 'Needle 2']
+    assert result['enter'] == [True, 'needle 3']
+    assert result['asked_bottom'] == ['Reached the bottom', 'Continue from the top?']
+    assert result['newer_wraps'] == ['needle 1', '1 of 3']
+    # Matching case skips the capitalised match
+    assert result['match_case'] == ['needle 3', 'needle 1']
+    # Whole word only leaves the match that is not part of a longer word
+    assert result['whole_word'] == ['CAT', 'cat']
+    assert result['closed'] == [False, True, False]
+    assert result['saved'] == {'text': 'cat', 'matchCase': False, 'wholeWord': True, 'regex': False}
+    assert result['restored'] == ['cat', True, False]
+    assert result['untouched'] is None
+    assert result['f3_closed'] == [False, False]
+    assert result['restore_searched'] == [False, False]
+    assert result['question_gone'] == [True, False]
+    status, total = result['bottom_row']
+    assert status == f'{total} of {total}'
+    assert result['unicode_word'] == [None, 'No results']
+    # OK closes it, and the same search does not bring it back
+    assert result['notice'] == ['Search', '', True]
+    assert result['notice_once'] == [True]
+    status, no_notice = result['many']
+    current, _of, total = status.split(' ')
+    assert [current == total, int(total) > 100_000, no_notice] == [True, True, True]
+    assert result['after_clear'] == '100 of 100'
+    assert result['at_bottom'] is True
 
 
 def test_session_file_round_trip(run: Any) -> None:

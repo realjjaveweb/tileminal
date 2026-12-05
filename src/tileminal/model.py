@@ -6,7 +6,7 @@ A tab is stored as a "Session" object, the same structure as the session files i
 
 and a node is either a terminal or a split of two nodes::
 
-    {"type": "Terminal", "uuid", "directory", "title"?}
+    {"type": "Terminal", "uuid", "directory", "title"?, "search"?}
     {"type": "Paned", "orientation": 0 | 1, "ratio": 0..1, "position": 0..100, "child1", "child2"}
 
 Orientation 0 puts the children side by side, 1 stacks them.
@@ -55,6 +55,16 @@ def validate_tab(tab: Any) -> int:
     if not isinstance(tab, dict) or tab.get('type') != 'Session':
         raise ValueError('not a session object')
     return validate_node(tab.get('child'))
+
+
+def without_searches(node: Node) -> Node:
+    """A copy of a layout without the terminals' last searches: session files are made to be shared, and a
+    search can hold something private."""
+    copy = {key: value for key, value in node.items() if key != 'search'}
+    for key in ('child', 'child1', 'child2'):
+        if isinstance(copy.get(key), dict):
+            copy[key] = without_searches(copy[key])
+    return copy
 
 
 def node_ratio(node: Node) -> float:
