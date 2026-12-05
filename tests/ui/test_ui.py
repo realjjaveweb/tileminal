@@ -5,7 +5,7 @@ folder between the runs, the way a user would close and reopen it.
 
 Tests run in parallel (``-n auto``) and never touch each other or the user's own setup: every test
 has its own home, config, state, data and cache folders and a plain bash, every app start gets its
-own D-Bus session, and every parallel worker its own display.
+own D-Bus session, and every test its own display.
 """
 
 from __future__ import annotations
@@ -73,7 +73,9 @@ def start_display() -> tuple[subprocess.Popen[str], str]:
     raise RuntimeError(f'no free Broadway display number between {first} and {first + DISPLAYS_PER_WORKER - 1}')
 
 
-@pytest.fixture(scope='module')
+# One per test: the display server can crash when an app quits while it is still drawing a lot of terminal
+# output, and that must not take the next test down with it
+@pytest.fixture
 def display() -> Iterator[str]:
     server, number = start_display()
     yield number
