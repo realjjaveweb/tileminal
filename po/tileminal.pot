@@ -131,19 +131,19 @@ msgstr ""
 msgid "Regular expression"
 msgstr ""
 
-#: src/tileminal/search.py:202
+#: src/tileminal/search.py:206
 msgid "OK"
 msgstr ""
 
-#: src/tileminal/search.py:335
+#: src/tileminal/search.py:339
 msgid "Cancel"
 msgstr ""
 
-#: src/tileminal/search.py:335
+#: src/tileminal/search.py:339
 msgid "Continue"
 msgstr ""
 
-#: src/tileminal/search.py:58 src/tileminal/search.py:196
+#: src/tileminal/search.py:58 src/tileminal/search.py:200
 msgid "Search"
 msgstr ""
 
@@ -155,35 +155,35 @@ msgstr ""
 msgid "Next match (Enter)"
 msgstr ""
 
-#: src/tileminal/search.py:205
+#: src/tileminal/search.py:209
 msgid "Too many matches, or too complex an expression, to count them. Searching still works."
 msgstr ""
 
-#: src/tileminal/search.py:239
+#: src/tileminal/search.py:243
 msgid "%(current)d of %(total)d"
 msgstr ""
 
-#: src/tileminal/search.py:234 src/tileminal/search.py:316
+#: src/tileminal/search.py:238 src/tileminal/search.py:320
 msgid "No results"
 msgstr ""
 
-#: src/tileminal/search.py:332
+#: src/tileminal/search.py:336
 msgid "Reached the top"
 msgstr ""
 
-#: src/tileminal/search.py:332
+#: src/tileminal/search.py:336
 msgid "Reached the bottom"
 msgstr ""
 
-#: src/tileminal/search.py:333
+#: src/tileminal/search.py:337
 msgid "Continue from the bottom?"
 msgstr ""
 
-#: src/tileminal/search.py:333
+#: src/tileminal/search.py:337
 msgid "Continue from the top?"
 msgstr ""
 
-#: src/tileminal/search.py:234
+#: src/tileminal/search.py:238
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] ""

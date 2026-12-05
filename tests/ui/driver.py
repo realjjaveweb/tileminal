@@ -568,12 +568,14 @@ def search(app: Application) -> Iterator[Wait]:
     bar.regex_button.set_active(False)
     bar.entry.set_text('zq')
     yield Wait('the newest of many matches', lambda: selected() == 'zq' and bar.status.get_text() != '')
-    adjustment = pane.term.get_vadjustment()
-    everything = pane.term.get_text_range_format(
-        Vte.Format.TEXT, int(adjustment.get_lower()), 0, int(adjustment.get_upper()) - 1, pane.term.get_column_count()
-    )[0]
-    many = str(everything).count('zq')
-    results['many'] = [bar.status.get_text(), many, bar.notice is None]
+    results['many'] = [bar.status.get_text(), bar.notice is None]
+
+    # After clearing the scrollback (as `clear` does) only what came since is counted, also when far more
+    # lines were shown before than the scrollback keeps
+    pane.term.feed(b'\x1b[H\x1b[2J\x1b[3J' + b'zw\r\n' * 100)
+    bar.entry.set_text('zw')
+    yield Wait('the newest match after clearing', lambda: selected() == 'zw' and bar.status.get_text() != '')
+    results['after_clear'] = bar.status.get_text()
     report(**results)
     logout(app)
 

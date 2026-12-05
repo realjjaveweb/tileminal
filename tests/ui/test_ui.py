@@ -230,9 +230,10 @@ def test_search_in_terminal(run: Any) -> None:
     # OK closes it, and the same search does not bring it back
     assert result['notice'] == ['Search', '', True]
     assert result['notice_once'] == [True]
-    status, many, no_notice = result['many']
-    assert many > 100_000
-    assert [status, no_notice] == [f'{many} of {many}', True]
+    status, no_notice = result['many']
+    current, _of, total = status.split(' ')
+    assert [current == total, int(total) > 100_000, no_notice] == [True, True, True]
+    assert result['after_clear'] == '100 of 100'
 
 
 def test_session_file_round_trip(run: Any) -> None:

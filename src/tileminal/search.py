@@ -168,7 +168,11 @@ class SearchBar(Gtk.Box):
         if found is None or adjustment is None:
             return None
         pattern, ignore_case = found
-        first, last = int(adjustment.get_lower()), int(adjustment.get_upper()) - 1
+        # Rows are numbered from the first line the terminal ever showed, while the scrollbar only spans the
+        # rows still kept, so the kept rows are found from the cursor, which is on the screen
+        kept = int(adjustment.get_upper() - adjustment.get_lower())
+        cursor = int(self.term.get_cursor_position()[1])
+        first, last = max(0, cursor - kept), cursor + self.term.get_row_count()
         # Up to the last column: -1 would leave out the bottom row
         text, _length = self.term.get_text_range_format(Vte.Format.TEXT, first, 0, last, self.term.get_column_count())
         if not self.regex_button.get_active():
