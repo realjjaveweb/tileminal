@@ -44,6 +44,8 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
   side, or in the middle to swap the two.
 - **Rename** a tab or a terminal with the little ⌄ next to its title. Leave the name empty to go back to the
   terminal's own title.
+- **Zoom** the terminal you are in with Ctrl+Plus and Ctrl+Minus, and go back to normal size with Ctrl+0 (also in
+  the menu). Every terminal keeps its own zoom.
 - **Reopen** something you closed by accident with the clock button, or Ctrl+Shift+Z for the last one.
 - **Quit All** (in the menu, or *Quit* on the dock icon) closes everything and brings all of it back next time.
 - **Save a tab** to a file, or open one as a new tab, from the menu - handy for layouts you set up often.
@@ -63,7 +65,7 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
 | Ctrl+Shift+Q | Close window |
 | Ctrl+Shift+Z | Reopen the last closed terminal, tab or window |
 | Ctrl+Shift+C / Ctrl+Shift+V | Copy / paste |
-| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zoom |
+| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Zoom in / zoom out / normal size |
 
 Ctrl+click opens links. Double-click a tab to rename it, middle-click to close it.
 
