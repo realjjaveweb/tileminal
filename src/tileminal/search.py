@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-import re
+from collections.abc import Callable
 from typing import Any
 
 from tileminal._gi import Gdk, GLib, Gtk, Pango, Vte
 from tileminal.i18n import _, ngettext
+from tileminal.pcre import PCRE2_CASELESS, PCRE2_MULTILINE, TooComplex, find_all
 from tileminal.widgets import icon_button
 
-PCRE2_CASELESS = 0x00000008
-# VTE refuses a search expression compiled without it
-PCRE2_MULTILINE = 0x00000400
 ENTER_KEYS = ('return', 'kp_enter', 'iso_enter')
 
 
@@ -31,9 +29,11 @@ class SearchBar(Gtk.Box):
     of its pane, so panes can be as narrow as without a search bar.
     """
 
-    def __init__(self, term: Vte.Terminal) -> None:
+    def __init__(self, term: Vte.Terminal, on_change: Callable[[], object] = lambda: None) -> None:
         super().__init__(spacing=6)
         self.term = term
+        # Called when the text or a toggle changes, so the new search state gets saved
+        self.on_change = on_change
         # Wrapping is only switched on for one search at a time, once the user agreed to it
         self.term.search_set_wrap_around(False)
         self.get_style_context().add_class('tileminal-search-bar')
@@ -44,8 +44,15 @@ class SearchBar(Gtk.Box):
         self.stopped: bool | None = None
         # The open question about continuing from the other end, if any
         self.dialog: Gtk.MessageDialog | None = None
-        # Position of the selected match among all matches, oldest first
+        # The notice that matches cannot be counted, and the search it was shown for, so it comes once
+        self.notice: Gtk.Dialog | None = None
+        self.noticed: tuple[str, bool] | None = None
+        # Position of the selected match among all matches, oldest first, and the text that was selected then.
+        # A different selection, made with the mouse for example, makes the position meaningless.
         self.index: int | None = None
+        self.selected: str | None = None
+        # Text put in the entry by set_state: the entry reports it a moment later, and that must not search
+        self.restored_text: str | None = None
 
         self.entry = Gtk.SearchEntry(width_chars=4, placeholder_text=_('Search'))
         self.status = Gtk.Label(ellipsize=Pango.EllipsizeMode.END, xalign=1)
@@ -74,11 +81,13 @@ class SearchBar(Gtk.Box):
 
         # Set while restoring a saved state, which must not start a search
         self.restoring = False
-        self.entry.connect('search-changed', lambda _entry: self.search_again())
+        self.entry.connect('search-changed', self.on_text_changed)
         self.entry.connect('stop-search', lambda _entry: self.close())
         self.entry.connect('key-press-event', self.on_key_press)
         for button in (self.case_button, self.word_button, self.regex_button):
             button.connect('toggled', lambda _button: self.search_again())
+        # A question left open must not outlive the terminal it is about
+        self.connect('destroy', self.on_destroy)
 
     def is_open(self) -> bool:
         return bool(self.get_visible())
@@ -89,6 +98,7 @@ class SearchBar(Gtk.Box):
 
     def close(self) -> None:
         self.hide()
+        self.forget_position()
         self.term.search_set_regex(None, 0)
         self.set_error(False)
         self.show_status('')
@@ -106,6 +116,14 @@ class SearchBar(Gtk.Box):
         self.status.set_text(text)
         self.status.set_tooltip_text(text or None)
 
+    def forget_position(self) -> None:
+        self.index = None
+        self.selected = None
+        self.stopped = None
+
+    def selection(self) -> str | None:
+        return str(self.term.get_text_selected(Vte.Format.TEXT)) if self.term.get_has_selection() else None
+
     def pattern(self) -> tuple[str, bool] | None:
         """The expression for the typed text, and whether it ignores case. None when there is no text."""
         text = self.entry.get_text()
@@ -115,7 +133,8 @@ class SearchBar(Gtk.Box):
         if self.word_button.get_active():
             # Not next to a letter, digit or underscore; unlike \b this also works for text such as "-v"
             pattern = rf'(?<!\w)(?:{pattern})(?!\w)'
-        return pattern, not self.case_button.get_active()
+        # Letters, digits and word boundaries in every language, not only in English
+        return '(*UCP)' + pattern, not self.case_button.get_active()
 
     def compile(self) -> bool:
         """Hand the typed text to the terminal. False when there is nothing to search for or the regular
@@ -127,6 +146,7 @@ class SearchBar(Gtk.Box):
             self.show_status('')
             return False
         pattern, ignore_case = found
+        # VTE refuses a search expression compiled without multiline
         flags = PCRE2_MULTILINE | (PCRE2_CASELESS if ignore_case else 0)
         try:
             regex = Vte.Regex.new_for_search(pattern, -1, flags)
@@ -140,31 +160,65 @@ class SearchBar(Gtk.Box):
 
     def matches(self) -> list[str] | None:
         """The text of every match in the scrollback and on the screen, oldest first. The terminal can only
-        select one match at a time and does not count them, so they are counted here. None when the
-        expression is not one Python reads the same way."""
+        select one match at a time and does not count them, so they are counted here. None when they cannot
+        be counted."""
         found = self.pattern()
         adjustment = self.term.get_vadjustment()
         if found is None or adjustment is None:
             return None
         pattern, ignore_case = found
-        try:
-            regex = re.compile(pattern, re.MULTILINE | (re.IGNORECASE if ignore_case else 0))
-        except re.error:
-            return None
         first, last = int(adjustment.get_lower()), int(adjustment.get_upper()) - 1
-        text, _length = self.term.get_text_range_format(Vte.Format.TEXT, first, 0, last, -1)
-        return [match.group() for match in regex.finditer(text or '') if match.group()]
+        # Up to the last column: -1 would leave out the bottom row
+        text, _length = self.term.get_text_range_format(Vte.Format.TEXT, first, 0, last, self.term.get_column_count())
+        try:
+            return find_all(pattern, text or '', ignore_case)
+        except TooComplex:
+            self.tell_too_complex(found)
+            return None
+
+    def tell_too_complex(self, search: tuple[str, bool]) -> None:
+        """Say once per search that its matches are not counted. Counting stops at about a million steps
+        of the expression engine per match, or a quarter of a second in all, so the app does not freeze."""
+        if self.noticed == search or self.notice is not None:
+            return
+        self.noticed = search
+        window = self.get_toplevel()
+        notice = Gtk.Dialog(
+            title=_('Search'),
+            transient_for=window if isinstance(window, Gtk.Window) else None,
+            modal=True,
+            destroy_with_parent=True,
+            use_header_bar=True,
+        )
+        notice.add_button(_('OK'), Gtk.ResponseType.OK)
+        notice.set_default_response(Gtk.ResponseType.OK)
+        label = Gtk.Label(
+            label=_('This expression is too complex to count its matches. Searching still works.'),
+            wrap=True,
+            max_width_chars=40,
+            margin=18,
+        )
+        notice.get_content_area().add(label)
+        notice.connect('response', lambda _notice, _response: self.drop_notice())
+        self.notice = notice
+        notice.show_all()
+
+    def drop_notice(self) -> None:
+        notice, self.notice = self.notice, None
+        if notice is not None:
+            notice.destroy()
 
     def show_position(self, direction: int) -> None:
         """Say which match is selected, for example "3 of 12". ``direction`` is the way the last step went:
         -1 older, 1 newer, 0 a new search."""
         found = self.matches()
+        selected = self.selection()
+        self.selected = selected
         if found is None:
             self.index = None
             self.show_status('')
             return
         total = len(found)
-        selected = str(self.term.get_text_selected(Vte.Format.TEXT)) if self.term.get_has_selection() else None
         candidates = [i for i, text in enumerate(found) if text == selected]
         if not candidates:
             self.index = None
@@ -188,21 +242,29 @@ class SearchBar(Gtk.Box):
     def set_state(self, state: Any) -> None:
         if not isinstance(state, dict):
             return
-        text = state.get('text')
+        text = state.get('text') if isinstance(state.get('text'), str) else ''
         self.restoring = True
-        self.entry.set_text(text if isinstance(text, str) else '')
+        self.restored_text = text or None
+        self.entry.set_text(text)
         self.case_button.set_active(state.get('matchCase') is True)
         self.word_button.set_active(state.get('wholeWord') is True)
         self.regex_button.set_active(state.get('regex') is True)
         self.restoring = False
 
+    def on_text_changed(self, _entry: Gtk.SearchEntry) -> None:
+        if self.restored_text is not None and self.entry.get_text() == self.restored_text:
+            self.restored_text = None
+            return
+        self.restored_text = None
+        self.search_again()
+
     def search_again(self) -> None:
         """A new search: starts at the newest match, and wraps around without asking."""
         if self.restoring:
             return
+        self.on_change()
         self.term.unselect_all()
-        self.index = None
-        self.stopped = None
+        self.forget_position()
         self.show_status('')
         if not self.compile():
             return
@@ -215,8 +277,10 @@ class SearchBar(Gtk.Box):
     def at_end(self, older: bool) -> bool:
         """Whether the selected match is the oldest or the newest one. Asking before searching keeps it selected:
         a search that runs out of matches would drop the selection."""
-        found = self.matches() if self.index is not None and self.term.get_has_selection() else None
-        if not found or self.index is None:
+        if self.index is None or self.selected is None or self.selection() != self.selected:
+            return False
+        found = self.matches()
+        if not found:
             return False
         return self.index == 0 if older else self.index == len(found) - 1
 
@@ -225,7 +289,9 @@ class SearchBar(Gtk.Box):
         if not self.compile():
             return
         self.show_status('')
-        if not wrap and (self.stopped is older or self.at_end(older)):
+        # Ran out of matches before and nothing was selected since, so the terminal has no position to go on from
+        stopped = self.stopped is older and not self.term.get_has_selection()
+        if not wrap and (stopped or self.at_end(older)):
             self.stopped = older
             self.ask_to_wrap(older)
             return
@@ -252,6 +318,7 @@ class SearchBar(Gtk.Box):
         dialog = Gtk.MessageDialog(
             transient_for=window if isinstance(window, Gtk.Window) else None,
             modal=True,
+            destroy_with_parent=True,
             message_type=Gtk.MessageType.QUESTION,
             text=_('Reached the top') if older else _('Reached the bottom'),
             secondary_text=_('Continue from the bottom?') if older else _('Continue from the top?'),
@@ -262,9 +329,17 @@ class SearchBar(Gtk.Box):
         self.dialog = dialog
         dialog.show()
 
-    def on_wrap_answer(self, dialog: Gtk.MessageDialog, response: int, older: bool) -> None:
-        dialog.destroy()
-        self.dialog = None
+    def on_destroy(self, _bar: Gtk.Widget) -> None:
+        self.drop_dialog()
+        self.drop_notice()
+
+    def drop_dialog(self) -> None:
+        dialog, self.dialog = self.dialog, None
+        if dialog is not None:
+            dialog.destroy()
+
+    def on_wrap_answer(self, _dialog: Gtk.MessageDialog, response: int, older: bool) -> None:
+        self.drop_dialog()
         if response == Gtk.ResponseType.OK:
             self.step(older, wrap=True)
         # Selecting the entry's text would take the selection away from the match that was just found

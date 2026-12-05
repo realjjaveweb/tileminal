@@ -221,6 +221,15 @@ def test_search_in_terminal(run: Any) -> None:
     assert result['saved'] == {'text': 'cat', 'matchCase': False, 'wholeWord': True, 'regex': False}
     assert result['restored'] == ['cat', True, False]
     assert result['untouched'] is None
+    assert result['f3_closed'] == [False, False]
+    assert result['restore_searched'] == [False, False]
+    assert result['question_gone'] == [True, False]
+    status, total = result['bottom_row']
+    assert status == f'{total} of {total}'
+    assert result['unicode_word'] == [None, 'No results']
+    # OK closes it, and the same search does not bring it back
+    assert result['notice'] == ['Search', '', True]
+    assert result['notice_once'] == [True]
 
 
 def test_session_file_round_trip(run: Any) -> None:

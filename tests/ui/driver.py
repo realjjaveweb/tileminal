@@ -490,6 +490,8 @@ def search(app: Application) -> Iterator[Wait]:
 
     bar.close()
     results['closed'] = [bar.is_open(), pane.term.search_get_regex() is None, flagged()]
+    # With the bar closed, F3 belongs to the programs in the terminal (mc, htop)
+    results['f3_closed'] = [press_keys(window, 'F3', Gdk.ModifierType(0)), bar.is_open()]
 
     # The text and the toggles are saved with the terminal and come back without starting a search
     node = pane.to_node()
@@ -501,9 +503,65 @@ def search(app: Application) -> Iterator[Wait]:
         restored.search_bar.word_button.get_active(),
         restored.search_bar.is_open(),
     ]
+    # The entry reports the restored text a moment later; that must not start a search either
+    restored_bar = restored.search_bar
+    reported: list[bool] = []
+    restored_bar.entry.connect('search-changed', lambda _entry: reported.append(True))
+    yield Wait('the entry to report the restored text', lambda: bool(reported))
+    results['restore_searched'] = [
+        restored.term.search_get_regex() is not None,
+        restored_bar.entry.get_style_context().has_class('error'),
+    ]
+    # A question left open goes away with its terminal
+    restored_bar.ask_to_wrap(True)
+    question = restored_bar.dialog
+    assert question is not None, 'no question asked'
+    restored.closing = True
+    restored.destroy()
+    results['question_gone'] = [restored_bar.dialog is None, question.get_visible()]
     bar.entry.set_text('')
     bar.word_button.set_active(False)
     results['untouched'] = pane.to_node().get('search')
+
+    # A match on the bottom row, where the prompt is, is counted too
+    bar.open()
+
+    def bottom_row() -> str:
+        adjustment = pane.term.get_vadjustment()
+        last = int(adjustment.get_upper()) - 1
+        text, _length = pane.term.get_text_range_format(Vte.Format.TEXT, last, 0, last, pane.term.get_column_count())
+        return str(text or '').strip()
+
+    yield Wait('the prompt on the bottom row', lambda: bottom_row() != '')
+    prompt = bottom_row()
+    bar.entry.set_text(prompt)
+    yield Wait('the prompt to be selected', lambda: selected() == prompt)
+    # The newest match is the last one, as in "3 of 3", and the count includes the bottom row
+    adjustment = pane.term.get_vadjustment()
+    everything = pane.term.get_text_range_format(
+        Vte.Format.TEXT, int(adjustment.get_lower()), 0, int(adjustment.get_upper()) - 1, pane.term.get_column_count()
+    )[0]
+    total = str(everything).lower().count(prompt.lower())
+    results['bottom_row'] = [bar.status.get_text(), total]
+    # Whole words know letters beyond English: "caf" is not a word in "café"
+    pane.term.feed('\r\ncafé\r\n'.encode())
+    bar.word_button.set_active(True)
+    bar.entry.set_text('caf')
+    yield Wait('no whole-word match inside café', flagged)
+    results['unicode_word'] = [selected(), bar.status.get_text()]
+
+    # An expression that backtracks without end: a notice says the matches are not counted, once
+    pane.term.feed(('a' * 40 + '!\r\n').encode() * 50)
+    bar.word_button.set_active(False)
+    bar.regex_button.set_active(True)
+    bar.entry.set_text(r'(a|aa)+$')
+    yield Wait('the notice about counting', lambda: bar.notice is not None)
+    notice = bar.notice
+    assert notice is not None
+    results['notice'] = [notice.get_title(), bar.status.get_text(), notice.get_header_bar() is not None]
+    notice.response(Gtk.ResponseType.OK)
+    bar.find_older()
+    results['notice_once'] = [bar.notice is None]
     report(**results)
     logout(app)
 

@@ -420,11 +420,12 @@ class TerminalWindow(Gtk.ApplicationWindow):
                 action()
                 return True
         elif state in (0, SHIFT) and key == 'f3':
-            # As in other apps: F3 goes down to the next match, Shift+F3 up to the previous one
+            # As in other apps: F3 goes down to the next match, Shift+F3 up to the previous one. Only while
+            # searching, so that programs in the terminal (mc, htop) still get the key otherwise.
             pane = self.active_pane()
-            if pane is not None:
-                pane.search_step(older=state == SHIFT)
-            return True
+            if pane is not None and pane.search_bar.is_open():
+                pane.search_bar.step(older=state == SHIFT)
+                return True
         elif state == CTRL:
             if key in ZOOM_KEYS:
                 self.zoom(ZOOM_KEYS[key])

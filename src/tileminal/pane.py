@@ -210,7 +210,7 @@ class Pane(Gtk.Box):
         self.body = Gtk.Overlay()
         self.body.add(scroller)
         self.body.add_overlay(self.drop_zone)
-        self.search_bar = SearchBar(self.term)
+        self.search_bar = SearchBar(self.term, on_change=self.app.schedule_save)
         self.search_bar.set_state(search_state)
         # Typing in the search bar makes this the active pane, without taking the focus from the entry
         self.search_bar.entry.connect('focus-in-event', self.on_focus_in)
@@ -375,15 +375,6 @@ class Pane(Gtk.Box):
 
     def search(self) -> None:
         self.search_bar.open()
-
-    def search_step(self, older: bool) -> None:
-        """Go to the next match without moving the focus; the bar is shown first if it was closed."""
-        bar = self.search_bar
-        if not bar.entry.get_text():
-            bar.open()
-            return
-        bar.show()
-        bar.step(older)
 
     def toggle_search(self) -> None:
         if self.search_bar.is_open():

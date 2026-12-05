@@ -63,27 +63,27 @@ msgstr ""
 msgid "Maximize"
 msgstr ""
 
-#: src/tileminal/pane.py:472
+#: src/tileminal/pane.py:463
 msgid "_Copy"
 msgstr ""
 
-#: src/tileminal/pane.py:473
+#: src/tileminal/pane.py:464
 msgid "_Paste"
 msgstr ""
 
-#: src/tileminal/pane.py:474
+#: src/tileminal/pane.py:465
 msgid "_Search…"
 msgstr ""
 
-#: src/tileminal/pane.py:476
+#: src/tileminal/pane.py:467
 msgid "Split _Right"
 msgstr ""
 
-#: src/tileminal/pane.py:477
+#: src/tileminal/pane.py:468
 msgid "Split _Down"
 msgstr ""
 
-#: src/tileminal/pane.py:479
+#: src/tileminal/pane.py:470
 msgid "Close _Pane"
 msgstr ""
 
@@ -107,75 +107,83 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: src/tileminal/pane.py:469
+#: src/tileminal/pane.py:460
 msgid "_Open Link"
 msgstr ""
 
-#: src/tileminal/pane.py:470
+#: src/tileminal/pane.py:461
 msgid "Copy _Link"
 msgstr ""
 
-#: src/tileminal/pane.py:452
+#: src/tileminal/pane.py:443
 msgid "Cannot open {link}: {error}"
 msgstr ""
 
-#: src/tileminal/search.py:53
+#: src/tileminal/search.py:60
 msgid "Match case"
 msgstr ""
 
-#: src/tileminal/search.py:54
+#: src/tileminal/search.py:61
 msgid "Match whole word"
 msgstr ""
 
-#: src/tileminal/search.py:55
+#: src/tileminal/search.py:62
 msgid "Regular expression"
 msgstr ""
 
-#: src/tileminal/search.py:259
+#: src/tileminal/search.py:193
+msgid "OK"
+msgstr ""
+
+#: src/tileminal/search.py:326
 msgid "Cancel"
 msgstr ""
 
-#: src/tileminal/search.py:259
+#: src/tileminal/search.py:326
 msgid "Continue"
 msgstr ""
 
-#: src/tileminal/search.py:50
+#: src/tileminal/search.py:57 src/tileminal/search.py:187
 msgid "Search"
 msgstr ""
 
-#: src/tileminal/search.py:59
+#: src/tileminal/search.py:66
 msgid "Previous match (Shift+Enter)"
 msgstr ""
 
-#: src/tileminal/search.py:65
+#: src/tileminal/search.py:72
 msgid "Next match (Enter)"
 msgstr ""
 
-#: src/tileminal/search.py:176
+#: src/tileminal/search.py:196
+msgid "This expression is too complex to count its matches. Searching still works."
+msgstr ""
+
+#: src/tileminal/search.py:230
 msgid "%(current)d of %(total)d"
 msgstr ""
 
-#: src/tileminal/search.py:171 src/tileminal/search.py:241
+#: src/tileminal/search.py:225 src/tileminal/search.py:307
 msgid "No results"
 msgstr ""
 
-#: src/tileminal/search.py:256
+#: src/tileminal/search.py:323
 msgid "Reached the top"
 msgstr ""
 
-#: src/tileminal/search.py:256
+#: src/tileminal/search.py:323
 msgid "Reached the bottom"
 msgstr ""
 
-#: src/tileminal/search.py:257
+#: src/tileminal/search.py:324
 msgid "Continue from the bottom?"
 msgstr ""
 
-#: src/tileminal/search.py:257
+#: src/tileminal/search.py:324
 msgid "Continue from the top?"
 msgstr ""
 
-#: src/tileminal/search.py:171
+#: src/tileminal/search.py:225
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] ""

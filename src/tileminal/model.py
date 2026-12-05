@@ -57,6 +57,16 @@ def validate_tab(tab: Any) -> int:
     return validate_node(tab.get('child'))
 
 
+def without_searches(node: Node) -> Node:
+    """A copy of a layout without the terminals' last searches: session files are made to be shared, and a
+    search can hold something private."""
+    copy = {key: value for key, value in node.items() if key != 'search'}
+    for key in ('child', 'child1', 'child2'):
+        if isinstance(copy.get(key), dict):
+            copy[key] = without_searches(copy[key])
+    return copy
+
+
 def node_ratio(node: Node) -> float:
     """A split's ratio, from its percentage when there is none, kept within sensible bounds."""
     ratio = node.get('ratio')
