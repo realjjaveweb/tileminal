@@ -43,7 +43,7 @@ msgid_plural "Window, {count} tabs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tileminal/history.py:57 src/tileminal/window.py:113 src/tileminal/window.py:95
+#: src/tileminal/history.py:57 src/tileminal/window.py:114 src/tileminal/window.py:95
 msgid "Recently Closed"
 msgstr ""
 
@@ -55,61 +55,131 @@ msgstr ""
 msgid "Nothing closed yet"
 msgstr ""
 
-#: src/tileminal/pane.py:55 src/tileminal/window.py:69 src/tileminal/window.py:189
+#: src/tileminal/pane.py:56 src/tileminal/window.py:69 src/tileminal/window.py:197
 msgid "Rename…"
 msgstr ""
 
-#: src/tileminal/pane.py:65 src/tileminal/pane.py:85
+#: src/tileminal/pane.py:66 src/tileminal/pane.py:87
 msgid "Maximize"
 msgstr ""
 
-#: src/tileminal/pane.py:439
+#: src/tileminal/pane.py:472
 msgid "_Copy"
 msgstr ""
 
-#: src/tileminal/pane.py:440
+#: src/tileminal/pane.py:473
 msgid "_Paste"
 msgstr ""
 
-#: src/tileminal/pane.py:442
+#: src/tileminal/pane.py:474
+msgid "_Search…"
+msgstr ""
+
+#: src/tileminal/pane.py:476
 msgid "Split _Right"
 msgstr ""
 
-#: src/tileminal/pane.py:443
+#: src/tileminal/pane.py:477
 msgid "Split _Down"
 msgstr ""
 
-#: src/tileminal/pane.py:445
+#: src/tileminal/pane.py:479
 msgid "Close _Pane"
 msgstr ""
 
-#: src/tileminal/pane.py:67
+#: src/tileminal/pane.py:68
 msgid "Close"
 msgstr ""
 
-#: src/tileminal/pane.py:69
+#: src/tileminal/pane.py:70
 msgid "Split Down"
 msgstr ""
 
-#: src/tileminal/pane.py:71
+#: src/tileminal/pane.py:72
 msgid "Split Right"
 msgstr ""
 
-#: src/tileminal/pane.py:85
+#: src/tileminal/pane.py:74 src/tileminal/window.py:119
+msgid "Search (Ctrl+Shift+F)"
+msgstr ""
+
+#: src/tileminal/pane.py:87
 msgid "Restore"
 msgstr ""
 
-#: src/tileminal/pane.py:436
+#: src/tileminal/pane.py:469
 msgid "_Open Link"
 msgstr ""
 
-#: src/tileminal/pane.py:437
+#: src/tileminal/pane.py:470
 msgid "Copy _Link"
 msgstr ""
 
-#: src/tileminal/pane.py:423
+#: src/tileminal/pane.py:452
 msgid "Cannot open {link}: {error}"
 msgstr ""
+
+#: src/tileminal/search.py:53
+msgid "Match case"
+msgstr ""
+
+#: src/tileminal/search.py:54
+msgid "Match whole word"
+msgstr ""
+
+#: src/tileminal/search.py:55
+msgid "Regular expression"
+msgstr ""
+
+#: src/tileminal/search.py:259
+msgid "Cancel"
+msgstr ""
+
+#: src/tileminal/search.py:259
+msgid "Continue"
+msgstr ""
+
+#: src/tileminal/search.py:50
+msgid "Search"
+msgstr ""
+
+#: src/tileminal/search.py:59
+msgid "Previous match (Shift+Enter)"
+msgstr ""
+
+#: src/tileminal/search.py:65
+msgid "Next match (Enter)"
+msgstr ""
+
+#: src/tileminal/search.py:176
+msgid "%(current)d of %(total)d"
+msgstr ""
+
+#: src/tileminal/search.py:171 src/tileminal/search.py:241
+msgid "No results"
+msgstr ""
+
+#: src/tileminal/search.py:256
+msgid "Reached the top"
+msgstr ""
+
+#: src/tileminal/search.py:256
+msgid "Reached the bottom"
+msgstr ""
+
+#: src/tileminal/search.py:257
+msgid "Continue from the bottom?"
+msgstr ""
+
+#: src/tileminal/search.py:257
+msgid "Continue from the top?"
+msgstr ""
+
+#: src/tileminal/search.py:171
+msgid "%d result"
+msgid_plural "%d results"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/tileminal/session_files.py:22
 msgid "Open Tilix Session"
@@ -147,7 +217,7 @@ msgstr ""
 msgid "Empty shows the terminal title"
 msgstr ""
 
-#: src/tileminal/window.py:197
+#: src/tileminal/window.py:205
 msgid "Close Tab"
 msgstr ""
 
@@ -176,25 +246,29 @@ msgid "Save Tab as Tilix Session…"
 msgstr ""
 
 #: src/tileminal/window.py:100
+msgid "Search…"
+msgstr ""
+
+#: src/tileminal/window.py:101
 msgid "Zoom In"
 msgstr ""
 
-#: src/tileminal/window.py:100
+#: src/tileminal/window.py:101
 msgid "Zoom Out"
 msgstr ""
 
-#: src/tileminal/window.py:100
+#: src/tileminal/window.py:101
 msgid "Normal Size"
 msgstr ""
 
-#: src/tileminal/window.py:101
+#: src/tileminal/window.py:102
 msgid "Open Config File"
 msgstr ""
 
-#: src/tileminal/window.py:101
+#: src/tileminal/window.py:102
 msgid "Reload Config"
 msgstr ""
 
-#: src/tileminal/window.py:102
+#: src/tileminal/window.py:103
 msgid "Quit All"
 msgstr ""

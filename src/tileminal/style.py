@@ -16,6 +16,13 @@ CSS = """
 /* Neutral and theme-aware: clearly visible, no accent colour */
 .tileminal-pane.split.active { border-color: mix(@theme_fg_color, @theme_bg_color, 0.45); }
 .tileminal-pane-header { background-color: @theme_bg_color; }
+.tileminal-search-bar { background-color: @theme_bg_color; padding: 3px 6px; }
+/* A bright red that keeps its contrast on dark and light themes: it is mixed with the text colour */
+.tileminal-search-bar entry.error {
+    color: mix(#ff2d2d, @theme_text_color, 0.35);
+    border-color: #ff4d4d;
+    box-shadow: inset 0 0 0 1px #ff4d4d;
+}
 .tileminal-pane-header button { padding: 0 4px; min-height: 22px; min-width: 22px; }
 .tileminal-pane-header label.title { font-size: 0.9em; opacity: 0.65; }
 .tileminal-pane.active .tileminal-pane-header label.title { font-weight: bold; opacity: 1; }

@@ -58,6 +58,7 @@ The UI tests run in parallel and are isolated from each other and from your own 
 | `src/tileminal/window.py` | a window: header bar, tabs, splitting and closing panes, shortcuts |
 | `src/tileminal/layout.py` | split tree widgets: `Split`, `Tab` |
 | `src/tileminal/pane.py` | one terminal with its title row and drop zone |
+| `src/tileminal/search.py` | the search bar of a terminal |
 | `src/tileminal/dragging.py` | moving panes by dragging their title row |
 | `src/tileminal/history.py` | the Recently Closed popover |
 | `src/tileminal/session_files.py` | saving a tab to a file and opening one |

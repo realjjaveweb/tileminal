@@ -13,6 +13,7 @@ from tileminal.files import HOME, shorten_home
 from tileminal.geometry import Zone
 from tileminal.i18n import _
 from tileminal.model import DEFAULT_PROFILE_ID, Node
+from tileminal.search import SearchBar
 from tileminal.snap import shell_command
 from tileminal.style import CURSOR_SHAPES, colors, font
 from tileminal.widgets import arrow_button, icon_button, rename_popover
@@ -70,6 +71,7 @@ class PaneHeader(Gtk.EventBox):
             icon_button(
                 'tileminal-split-right-symbolic', _('Split Right'), lambda: pane.split(Gtk.Orientation.HORIZONTAL)
             ),
+            icon_button('tileminal-search-symbolic', _('Search (Ctrl+Shift+F)'), pane.toggle_search),
         ):
             box.pack_end(button, False, False, 0)
 
@@ -178,6 +180,7 @@ class Pane(Gtk.Box):
         pane_id: str | None = None,
         profile: str | None = None,
         custom_title: str = '',
+        search_state: Any = None,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.app = app
@@ -207,7 +210,12 @@ class Pane(Gtk.Box):
         self.body = Gtk.Overlay()
         self.body.add(scroller)
         self.body.add_overlay(self.drop_zone)
+        self.search_bar = SearchBar(self.term)
+        self.search_bar.set_state(search_state)
+        # Typing in the search bar makes this the active pane, without taking the focus from the entry
+        self.search_bar.entry.connect('focus-in-event', self.on_focus_in)
         self.pack_start(self.header, False, False, 0)
+        self.pack_start(self.search_bar, False, False, 0)
         self.pack_start(self.body, True, True, 0)
 
         self.term.connect('child-exited', self.on_child_exited)
@@ -313,6 +321,9 @@ class Pane(Gtk.Box):
         }
         if self.custom_title:
             node['title'] = self.custom_title
+        search_state = self.search_bar.get_state()
+        if search_state:
+            node['search'] = search_state
         if with_size:
             node['width'] = self.get_allocated_width()
             node['height'] = self.get_allocated_height()
@@ -361,6 +372,24 @@ class Pane(Gtk.Box):
         else:
             self.font_scale = min(4.0, max(0.25, self.font_scale * (1.1 if step > 0 else 1 / 1.1)))
         self.term.set_font_scale(self.font_scale)
+
+    def search(self) -> None:
+        self.search_bar.open()
+
+    def search_step(self, older: bool) -> None:
+        """Go to the next match without moving the focus; the bar is shown first if it was closed."""
+        bar = self.search_bar
+        if not bar.entry.get_text():
+            bar.open()
+            return
+        bar.show()
+        bar.step(older)
+
+    def toggle_search(self) -> None:
+        if self.search_bar.is_open():
+            self.search_bar.close()
+        else:
+            self.search_bar.open()
 
     def copy(self) -> None:
         if self.term.get_has_selection():
@@ -424,8 +453,12 @@ class Pane(Gtk.Box):
             self.term.feed(f'\r\n{message}\r\n'.encode())
 
     def context_menu(self, event: Gdk.EventButton) -> None:
+        menu = self.build_context_menu(self.link_at(event))
+        menu.attach_to_widget(self, None)
+        menu.popup_at_pointer(event)
+
+    def build_context_menu(self, link: str | None) -> Gtk.Menu:
         menu = Gtk.Menu()
-        link = self.link_at(event)
 
         def item(label: str, callback: Callable[[], object], sensitive: bool = True) -> None:
             entry = Gtk.MenuItem(label=label, use_underline=True, sensitive=sensitive)
@@ -438,11 +471,11 @@ class Pane(Gtk.Box):
             menu.append(Gtk.SeparatorMenuItem())
         item(_('_Copy'), self.copy, self.term.get_has_selection())
         item(_('_Paste'), self.paste)
+        item(_('_Search…'), self.search)
         menu.append(Gtk.SeparatorMenuItem())
         item(_('Split _Right'), lambda: self.split(Gtk.Orientation.HORIZONTAL))
         item(_('Split _Down'), lambda: self.split(Gtk.Orientation.VERTICAL))
         menu.append(Gtk.SeparatorMenuItem())
         item(_('Close _Pane'), self.close)
         menu.show_all()
-        menu.attach_to_widget(self, None)
-        menu.popup_at_pointer(event)
+        return menu

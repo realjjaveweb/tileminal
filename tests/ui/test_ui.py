@@ -186,6 +186,43 @@ def test_shortcuts(run: Any) -> None:
     assert result['typing_passes_through'] is False
 
 
+def test_search_in_terminal(run: Any) -> None:
+    result = run('search')
+    assert result['opens'] == [True, True]
+    assert result['header_button'] == [True, False, True]
+    # A second click closes it again
+    assert result['header_button_again'] is False
+    assert result['pane_button'] == [False, True]
+    assert result['menu'] == [True, True]
+    assert result['own_close_button'] is False
+    assert result['context_menu'] is True
+    assert result['dialog_modal'] == [True, True]
+    assert result['ctrl_g'] == [False, True]
+    assert result['newest'] == 'needle 3'
+    assert result['count_first'] == '3 of 3'
+    # Enter goes to older matches; at the oldest one the bar asks before continuing from the newest
+    assert result['older'] == ['Needle 2', 'needle 1']
+    assert result['count_older'] == '1 of 3'
+    assert result['asked_top'] == ['needle 1', 'Reached the top', 'Continue from the bottom?']
+    assert result['cancelled'] == ['needle 1', True]
+    assert result['asks_again'] == ['needle 1', True]
+    assert result['wrapped_top'] == ['needle 3', '3 of 3', True]
+    assert result['shift_f3'] == [True, 'Needle 2']
+    assert result['f3'] == [True, 'needle 3']
+    assert result['shift_enter'] == [True, 'Needle 2']
+    assert result['enter'] == [True, 'needle 3']
+    assert result['asked_bottom'] == ['Reached the bottom', 'Continue from the top?']
+    assert result['newer_wraps'] == ['needle 1', '1 of 3']
+    # Matching case skips the capitalised match
+    assert result['match_case'] == ['needle 3', 'needle 1']
+    # Whole word only leaves the match that is not part of a longer word
+    assert result['whole_word'] == ['CAT', 'cat']
+    assert result['closed'] == [False, True, False]
+    assert result['saved'] == {'text': 'cat', 'matchCase': False, 'wholeWord': True, 'regex': False}
+    assert result['restored'] == ['cat', True, False]
+    assert result['untouched'] is None
+
+
 def test_session_file_round_trip(run: Any) -> None:
     result = run('session_file')
     assert result == {'tabs': 2, 'same_shape': True}

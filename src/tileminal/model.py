@@ -6,7 +6,7 @@ A tab is stored as a "Session" object, the same structure as the session files i
 
 and a node is either a terminal or a split of two nodes::
 
-    {"type": "Terminal", "uuid", "directory", "title"?}
+    {"type": "Terminal", "uuid", "directory", "title"?, "search"?}
     {"type": "Paned", "orientation": 0 | 1, "ratio": 0..1, "position": 0..100, "child1", "child2"}
 
 Orientation 0 puts the children side by side, 1 stacks them.
