@@ -562,6 +562,18 @@ def search(app: Application) -> Iterator[Wait]:
     notice.response(Gtk.ResponseType.OK)
     bar.find_older()
     results['notice_once'] = [bar.notice is None]
+
+    # Plain text is counted even with a huge number of matches
+    pane.term.feed((('zq ' * 40) + '\r\n').encode() * 12000)
+    bar.regex_button.set_active(False)
+    bar.entry.set_text('zq')
+    yield Wait('the newest of many matches', lambda: selected() == 'zq' and bar.status.get_text() != '')
+    adjustment = pane.term.get_vadjustment()
+    everything = pane.term.get_text_range_format(
+        Vte.Format.TEXT, int(adjustment.get_lower()), 0, int(adjustment.get_upper()) - 1, pane.term.get_column_count()
+    )[0]
+    many = str(everything).count('zq')
+    results['many'] = [bar.status.get_text(), many, bar.notice is None]
     report(**results)
     logout(app)
 

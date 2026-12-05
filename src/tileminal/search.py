@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -170,6 +171,13 @@ class SearchBar(Gtk.Box):
         first, last = int(adjustment.get_lower()), int(adjustment.get_upper()) - 1
         # Up to the last column: -1 would leave out the bottom row
         text, _length = self.term.get_text_range_format(Vte.Format.TEXT, first, 0, last, self.term.get_column_count())
+        if not self.regex_button.get_active():
+            # Plain text cannot backtrack, so Python's own engine counts it quickly, even a million matches
+            literal = re.escape(self.entry.get_text())
+            if self.word_button.get_active():
+                literal = rf'(?<!\w)(?:{literal})(?!\w)'
+            flags = re.MULTILINE | (re.IGNORECASE if ignore_case else 0)
+            return [match for match in re.findall(literal, text or '', flags) if match]
         try:
             return find_all(pattern, text or '', ignore_case)
         except TooComplex:
@@ -177,8 +185,9 @@ class SearchBar(Gtk.Box):
             return None
 
     def tell_too_complex(self, search: tuple[str, bool]) -> None:
-        """Say once per search that its matches are not counted. Counting stops at about a million steps
-        of the expression engine per match, or a quarter of a second in all, so the app does not freeze."""
+        """Say once per search that its matches are not counted. Counting a regular expression stops at about
+        a million steps of the expression engine per match, or a quarter of a second in all, so the app does
+        not freeze."""
         if self.noticed == search or self.notice is not None:
             return
         self.noticed = search
@@ -193,7 +202,7 @@ class SearchBar(Gtk.Box):
         notice.add_button(_('OK'), Gtk.ResponseType.OK)
         notice.set_default_response(Gtk.ResponseType.OK)
         label = Gtk.Label(
-            label=_('This expression is too complex to count its matches. Searching still works.'),
+            label=_('Too many matches, or too complex an expression, to count them. Searching still works.'),
             wrap=True,
             max_width_chars=40,
             margin=18,

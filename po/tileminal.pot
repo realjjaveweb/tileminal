@@ -119,71 +119,71 @@ msgstr ""
 msgid "Cannot open {link}: {error}"
 msgstr ""
 
-#: src/tileminal/search.py:60
+#: src/tileminal/search.py:61
 msgid "Match case"
 msgstr ""
 
-#: src/tileminal/search.py:61
+#: src/tileminal/search.py:62
 msgid "Match whole word"
 msgstr ""
 
-#: src/tileminal/search.py:62
+#: src/tileminal/search.py:63
 msgid "Regular expression"
 msgstr ""
 
-#: src/tileminal/search.py:193
+#: src/tileminal/search.py:202
 msgid "OK"
 msgstr ""
 
-#: src/tileminal/search.py:326
+#: src/tileminal/search.py:335
 msgid "Cancel"
 msgstr ""
 
-#: src/tileminal/search.py:326
+#: src/tileminal/search.py:335
 msgid "Continue"
 msgstr ""
 
-#: src/tileminal/search.py:57 src/tileminal/search.py:187
+#: src/tileminal/search.py:58 src/tileminal/search.py:196
 msgid "Search"
 msgstr ""
 
-#: src/tileminal/search.py:66
+#: src/tileminal/search.py:67
 msgid "Previous match (Shift+Enter)"
 msgstr ""
 
-#: src/tileminal/search.py:72
+#: src/tileminal/search.py:73
 msgid "Next match (Enter)"
 msgstr ""
 
-#: src/tileminal/search.py:196
-msgid "This expression is too complex to count its matches. Searching still works."
+#: src/tileminal/search.py:205
+msgid "Too many matches, or too complex an expression, to count them. Searching still works."
 msgstr ""
 
-#: src/tileminal/search.py:230
+#: src/tileminal/search.py:239
 msgid "%(current)d of %(total)d"
 msgstr ""
 
-#: src/tileminal/search.py:225 src/tileminal/search.py:307
+#: src/tileminal/search.py:234 src/tileminal/search.py:316
 msgid "No results"
 msgstr ""
 
-#: src/tileminal/search.py:323
+#: src/tileminal/search.py:332
 msgid "Reached the top"
 msgstr ""
 
-#: src/tileminal/search.py:323
+#: src/tileminal/search.py:332
 msgid "Reached the bottom"
 msgstr ""
 
-#: src/tileminal/search.py:324
+#: src/tileminal/search.py:333
 msgid "Continue from the bottom?"
 msgstr ""
 
-#: src/tileminal/search.py:324
+#: src/tileminal/search.py:333
 msgid "Continue from the top?"
 msgstr ""
 
-#: src/tileminal/search.py:225
+#: src/tileminal/search.py:234
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] ""

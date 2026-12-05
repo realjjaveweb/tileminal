@@ -33,3 +33,8 @@ def test_runaway_expression_gives_up_quickly() -> None:
     with pytest.raises(pcre.TooComplex):
         pcre.find_all(r'(a|aa)+$', ('a' * 40 + '!\n') * 200, False)
     assert time.monotonic() - start < 1
+
+
+def test_many_matches_are_counted_within_the_limits() -> None:
+    text = ('a b ' * 30 + '\n') * 5000
+    assert len(pcre.find_all('a', text, True) or []) == 150_000

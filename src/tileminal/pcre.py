@@ -12,8 +12,10 @@ import time
 
 PCRE2_CASELESS = 0x00000008
 PCRE2_MULTILINE = 0x00000400
+PCRE2_NO_START_OPTIMIZE = 0x00010000
 PCRE2_UCP = 0x00020000
 PCRE2_UTF = 0x00080000
+PCRE2_NO_UTF_CHECK = 0x40000000
 PCRE2_ERROR_NOMATCH = -1
 # Match, depth and heap limit reached
 LIMIT_ERRORS = (-47, -53, -63)
@@ -67,7 +69,11 @@ def find_all(pattern: str, text: str, ignore_case: bool) -> list[str] | None:
     expression. Raises ``TooComplex`` when counting needs more work than the limits allow."""
     if _lib is None:
         return None
-    options = PCRE2_UTF | PCRE2_UCP | PCRE2_MULTILINE | (PCRE2_CASELESS if ignore_case else 0)
+    # Without the start-of-match shortcuts: they look ahead through the rest of the text on every call, which
+    # makes counting many matches take quadratic time
+    options = PCRE2_UTF | PCRE2_UCP | PCRE2_MULTILINE | PCRE2_NO_START_OPTIMIZE
+    if ignore_case:
+        options |= PCRE2_CASELESS
     error, offset = ctypes.c_int(), _size()
     encoded = pattern.encode()
     code = _lib.pcre2_compile_8(encoded, len(encoded), options, ctypes.byref(error), ctypes.byref(offset), None)
@@ -80,8 +86,12 @@ def find_all(pattern: str, text: str, ignore_case: bool) -> list[str] | None:
         subject = text.encode()
         found: list[str] = []
         start, deadline = 0, time.monotonic() + TIME_LIMIT
+        # The text is checked for valid UTF-8 once; checking it again for every match would make counting
+        # slower the more matches there are
+        check = 0
         while start <= len(subject):
-            result = _lib.pcre2_match_8(code, subject, len(subject), start, 0, data, context)
+            result = _lib.pcre2_match_8(code, subject, len(subject), start, check, data, context)
+            check = PCRE2_NO_UTF_CHECK
             if result == PCRE2_ERROR_NOMATCH:
                 break
             if result in LIMIT_ERRORS or time.monotonic() > deadline:
