@@ -234,6 +234,7 @@ def test_search_in_terminal(run: Any) -> None:
     current, _of, total = status.split(' ')
     assert [current == total, int(total) > 100_000, no_notice] == [True, True, True]
     assert result['after_clear'] == '100 of 100'
+    assert result['at_bottom'] is True
 
 
 def test_session_file_round_trip(run: Any) -> None:

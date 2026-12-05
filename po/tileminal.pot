@@ -135,11 +135,11 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: src/tileminal/search.py:339
+#: src/tileminal/search.py:343
 msgid "Cancel"
 msgstr ""
 
-#: src/tileminal/search.py:339
+#: src/tileminal/search.py:343
 msgid "Continue"
 msgstr ""
 
@@ -163,23 +163,23 @@ msgstr ""
 msgid "%(current)d of %(total)d"
 msgstr ""
 
-#: src/tileminal/search.py:238 src/tileminal/search.py:320
+#: src/tileminal/search.py:238 src/tileminal/search.py:324
 msgid "No results"
 msgstr ""
 
-#: src/tileminal/search.py:336
+#: src/tileminal/search.py:340
 msgid "Reached the top"
 msgstr ""
 
-#: src/tileminal/search.py:336
+#: src/tileminal/search.py:340
 msgid "Reached the bottom"
 msgstr ""
 
-#: src/tileminal/search.py:337
+#: src/tileminal/search.py:341
 msgid "Continue from the bottom?"
 msgstr ""
 
-#: src/tileminal/search.py:337
+#: src/tileminal/search.py:341
 msgid "Continue from the top?"
 msgstr ""
 

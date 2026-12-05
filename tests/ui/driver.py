@@ -573,9 +573,14 @@ def search(app: Application) -> Iterator[Wait]:
     # After clearing the scrollback (as `clear` does) only what came since is counted, also when far more
     # lines were shown before than the scrollback keeps
     pane.term.feed(b'\x1b[H\x1b[2J\x1b[3J' + b'zw\r\n' * 100)
+    yield Wait('the cleared output', lambda: bar.matches() is not None)
+    # Scrolled up, a new search still starts from the newest match at the bottom
+    adjustment = pane.term.get_vadjustment()
+    adjustment.set_value(adjustment.get_lower())
     bar.entry.set_text('zw')
     yield Wait('the newest match after clearing', lambda: selected() == 'zw' and bar.status.get_text() != '')
     results['after_clear'] = bar.status.get_text()
+    results['at_bottom'] = adjustment.get_value() == adjustment.get_upper() - adjustment.get_page_size()
     report(**results)
     logout(app)
 

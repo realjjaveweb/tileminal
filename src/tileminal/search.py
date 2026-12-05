@@ -281,6 +281,10 @@ class SearchBar(Gtk.Box):
         self.show_status('')
         if not self.compile():
             return
+        # The terminal starts from what is on screen; from the bottom, the first match is the newest one
+        adjustment = self.term.get_vadjustment()
+        if adjustment is not None:
+            adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
         self.term.search_set_wrap_around(True)
         found = self.term.search_find_previous()
         self.term.search_set_wrap_around(False)
