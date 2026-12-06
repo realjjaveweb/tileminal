@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tileminal - tiling terminal for Linux with tabs, splits and session restore</title>
+<meta name="description" content="Tileminal is a free, open source terminal emulator for Linux (GTK, VTE) with tabs, splits, search and a session that survives restarts. Opens Tilix session files. A Tilix alternative.">
+<link rel="canonical" href="https://realjjaveweb.github.io/tileminal/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tileminal - tiling terminal for Linux">
+<meta property="og:description" content="Tabs, splits and a session that survives restarts. Free and open source.">
+<meta property="og:url" content="https://realjjaveweb.github.io/tileminal/">
+<meta property="og:image" content="https://realjjaveweb.github.io/tileminal/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Tileminal",
+  "description": "Terminal emulator for Linux with tabs, splits and a session that survives restarts.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://realjjaveweb.github.io/tileminal/",
+  "downloadUrl": "https://github.com/realjjaveweb/tileminal",
+  "codeRepository": "https://github.com/realjjaveweb/tileminal",
+  "screenshot": "https://realjjaveweb.github.io/tileminal/screenshot.png",
+  "author": {"@type": "Person", "name": "jave.web"},
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<style>
+  :root { color-scheme: light dark; --accent: #3584e4; --muted: #6b6b6b; --code: #f2f2f2; }
+  @media (prefers-color-scheme: dark) { :root { --muted: #a8a8a8; --code: #2a2a2a; } }
+  body { font: 17px/1.6 system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  header { display: flex; align-items: center; gap: 1rem; }
+  header img { width: 64px; height: 64px; }
+  h1 { margin: 0; font-size: 2.2rem; }
+  .tagline { margin: .25rem 0 0; color: var(--muted); }
+  .buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+  .buttons a { padding: .55rem 1.1rem; border-radius: 8px; text-decoration: none; font-weight: 600;
+               border: 1px solid var(--accent); color: var(--accent); }
+  .buttons a.primary { background: var(--accent); color: #fff; }
+  figure { margin: 1.5rem 0; }
+  figure img { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+  figcaption { color: var(--muted); font-size: .9rem; text-align: center; margin-top: .5rem; }
+  pre { background: var(--code); padding: 1rem; border-radius: 8px; overflow-x: auto; }
+  a { color: var(--accent); }
+  table { border-collapse: collapse; }
+  td { padding: .3rem 1rem .3rem 0; border-bottom: 1px solid rgba(128,128,128,.25); vertical-align: top; }
+  td:first-child { white-space: nowrap; font-family: ui-monospace, monospace; font-size: .9em; }
+  footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.svg" alt="" width="64" height="64">
+  <div>
+    <h1>Tileminal</h1>
+    <p class="tagline">A terminal for Linux with tabs, splits, and a memory.</p>
+  </div>
+</header>
+
+<div class="buttons">
+  <a class="primary" href="https://github.com/realjjaveweb/tileminal">Get it on GitHub</a>
+  <a href="https://github.com/realjjaveweb/tileminal/issues">Report an issue</a>
+  <a href="https://ko-fi.com/javeweb">Support on Ko-fi</a>
+</div>
+
+<p>
+  Close it, reboot, open it again, and your windows, tabs, splits and folders are all where you left them.
+  Tileminal is free and open source (MIT), built with GTK and VTE, and made for people who work in many
+  shells at once. If you liked Tilix or Terminator, it will feel at home.
+</p>
+
+<figure>
+  <img src="screenshot.png" width="1004" height="680"
+       alt="Tileminal with two tabs, the first one split into three terminals">
+  <figcaption>Two tabs, the first one split into three terminals</figcaption>
+</figure>
+
+<h2>Features</h2>
+
+<h3>Tabs, splits and windows</h3>
+<ul>
+  <li>Split any terminal right or down, as many times as you like, with the buttons at the top left, the
+    buttons on each terminal's title bar, the right-click menu or Ctrl+Shift+E / Ctrl+Shift+O</li>
+  <li>Each split terminal gets a small title bar with its own split, search, maximize and close buttons
+    (or show it on every terminal with one setting)</li>
+  <li>Maximize one terminal of a split to fill the tab, and restore it again</li>
+  <li>Resize splits by dragging the divider between them</li>
+  <li>Several windows, each with its own tabs and splits</li>
+  <li>Rename a tab or a terminal with the little &#8964; next to its title, or by double-clicking a tab;
+    leave the name empty to go back to the title the terminal sets itself</li>
+  <li>Close tabs with their close button or a middle click</li>
+</ul>
+
+<h3>Drag and drop</h3>
+<ul>
+  <li>Rearrange terminals by dragging a terminal's title bar onto another terminal of the tab</li>
+  <li>While you drag, the terminal under the pointer highlights the area where the dragged one will land,
+    so you see the result before you let go</li>
+  <li>Drop it on an edge to put it on that side, or in the middle to swap the two</li>
+  <li>Reorder tabs by dragging them</li>
+</ul>
+
+<h3>Keyboard shortcuts</h3>
+<table>
+  <tr><td>Ctrl+Shift+E / Ctrl+Shift+O</td><td>Split right / down</td></tr>
+  <tr><td>Ctrl+Shift+W</td><td>Close terminal</td></tr>
+  <tr><td>Alt+arrows</td><td>Move between terminals</td></tr>
+  <tr><td>Ctrl+Shift+T</td><td>New tab</td></tr>
+  <tr><td>Ctrl+PgUp / Ctrl+PgDn</td><td>Previous / next tab</td></tr>
+  <tr><td>Ctrl+Shift+PgUp / Ctrl+Shift+PgDn</td><td>Move tab left / right</td></tr>
+  <tr><td>Alt+1 &hellip; Alt+9</td><td>Jump to tab</td></tr>
+  <tr><td>Ctrl+Shift+N</td><td>New window</td></tr>
+  <tr><td>Ctrl+Shift+Q</td><td>Close window</td></tr>
+  <tr><td>Ctrl+Shift+Z</td><td>Reopen the last closed terminal, tab or window</td></tr>
+  <tr><td>Ctrl+Shift+C / Ctrl+Shift+V</td><td>Copy / paste</td></tr>
+  <tr><td>Ctrl+Shift+F</td><td>Search in the terminal</td></tr>
+  <tr><td>Enter or F3 / Shift+Enter or Shift+F3</td><td>Next match down / previous match up</td></tr>
+  <tr><td>Ctrl+Plus / Ctrl+Minus / Ctrl+0</td><td>Zoom in / zoom out / normal size</td></tr>
+  <tr><td>Ctrl+click</td><td>Open a link</td></tr>
+</table>
+
+<h3>A session that survives restarts</h3>
+<ul>
+  <li>Every window, tab, split and working directory comes back after logging out, rebooting or a crash</li>
+  <li>Quit All closes everything and brings all of it back next time</li>
+  <li>The session is saved whenever something changes, written safely, and the last 10 versions are kept,
+    so a crash or a full disk can't wipe your layout</li>
+  <li>Reopen closed terminals, tabs and windows from the clock button, a list that shows the layout of each
+    closed tab or window, or the last one with Ctrl+Shift+Z</li>
+  <li>Each shell gets a <code>TERMINAL_PANE_ID</code> environment variable that stays the same across restarts,
+    handy for per-terminal history files or scripts</li>
+</ul>
+
+<h3>Search</h3>
+<ul>
+  <li>Search the screen and the scrollback as you type, from the magnifier button, the menu, the right-click
+    menu or Ctrl+Shift+F</li>
+  <li>Match case, whole word and regular expression toggles</li>
+  <li>Shows which match you are on, for example "3 of 12", and asks before continuing from the other end</li>
+  <li>Enter or F3 for the next match, Shift+Enter or Shift+F3 for the previous one</li>
+  <li>Each terminal remembers its last search</li>
+</ul>
+
+<h3>Everything else</h3>
+<ul>
+  <li>Open and save tabs as Tilix session files, handy for layouts you set up often</li>
+  <li>Zoom each terminal on its own with Ctrl+Plus, Ctrl+Minus and Ctrl+0</li>
+  <li>Right-click menu to copy, paste, search, split, close, and open or copy links</li>
+  <li>Quick actions on the dock icon: New Window, Start Without Restoring and Quit (which keeps everything for next time)</li>
+  <li>Dark and light color schemes or your own colors, font, cursor shape, scrollback length and more in a
+    simple config file, reloaded without restarting</li>
+  <li>Follows the desktop's monospace font unless you pick another one</li>
+  <li>Command line options to start fresh, open a window in a folder or open a session file</li>
+  <li>Translated to Spanish, Catalan and Asturian</li>
+  <li>Free and open source under the MIT license</li>
+</ul>
+
+<h2>Install</h2>
+<p>On a standard Ubuntu desktop (24.04 and newer) everything it needs is already installed:</p>
+<pre><code>git clone https://github.com/realjjaveweb/tileminal.git
+cd tileminal
+sh install.sh</code></pre>
+<p>
+  See the <a href="https://github.com/realjjaveweb/tileminal#readme">README</a> for settings, the command
+  line and other distributions.
+</p>
+
+<footer>
+  Tileminal is made by an indie developer, in spare time. If it makes your days a little easier, please
+  consider <a href="https://ko-fi.com/javeweb">supporting it on Ko-fi</a>.
+</footer>
+</body>
+</html>
