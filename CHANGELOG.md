@@ -14,4 +14,6 @@ First release.
 - Session file written atomically after a read-back check, with the previous versions kept
 - Settings file with font, colours, cursor, scrollback and history sizes
 - Installer with optional pinning to the dock, and a snap package recipe
+- Search in each terminal, with match case, whole word and regular expressions, a match counter and a
+  question before wrapping around; each terminal remembers its last search
 - Ready for translations (gettext), with a template of all UI texts
