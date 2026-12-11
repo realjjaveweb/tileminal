@@ -17,7 +17,7 @@ in the long run. A one-time coffee (or a car, or a house :-)) is very welcome to
 A terminal for Linux with tabs, splits, and a memory: close it, reboot, open it again,
 and your windows, tabs, splits and folders are all where you left them.
 
-![Tileminal with two tabs, the first one split into three terminals](docs/screenshot.png)
+![Tileminal with two tabs, the first one split into three terminals, searching a log in one of them](docs/screenshot.png)
 
 ## Install
 
@@ -50,10 +50,11 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
   side, or in the middle to swap the two.
 - **Rename** a tab or a terminal with the little ⌄ next to its title. Leave the name empty to go back to the
   terminal's own title.
-- **Search** text in a terminal with Ctrl+Shift+F: it searches the screen and the scrollback as you type, with
+- **Search** text in a terminal with Ctrl+Shift+F or the magnifier button (in the window title bar, and in each
+  terminal's own title bar when it is split): it searches the screen and the scrollback as you type, with
   toggles for matching case, whole words and regular expressions. It shows which match you are on, for example
   "3 of 12", and asks in a dialog before continuing from the other end after the last one. Each terminal
-  remembers its last search.
+  remembers its last search, even after a restart.
 - **Zoom** the terminal you are in with Ctrl+Plus and Ctrl+Minus, and go back to normal size with Ctrl+0 (also in
   the menu). Every terminal keeps its own zoom.
 - **Reopen** something you closed by accident with the clock button, or Ctrl+Shift+Z for the last one.
