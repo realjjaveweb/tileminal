@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 - 2026-12-12
+
+- Run a command in a new terminal of the last used window: `tileminal -w DIR -- COMMAND`, also as an
+  `xdg-terminal-exec` terminal
+
 ## 1.3.1 - 2026-12-12
 
 - The build line code is kept apart from the About dialog, so its tests run without GTK
