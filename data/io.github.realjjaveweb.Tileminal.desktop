@@ -10,6 +10,9 @@ StartupNotify=true
 Categories=System;TerminalEmulator;GTK;
 Keywords=shell;prompt;command;commandline;cmd;split;tabs;
 Actions=new-window;fresh;
+# For xdg-terminal-exec (the Default Terminal proposal): how to pass a command and a working directory
+X-TerminalArgExec=--
+X-TerminalArgDir=--working-directory=
 
 [Desktop Action new-window]
 Name=New Window

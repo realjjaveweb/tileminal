@@ -89,7 +89,7 @@ def display() -> Iterator[str]:
 def run(display: str, tmp_path: Path) -> Any:
     """Run a scenario; returns its RESULT lines merged into one dict."""
 
-    def run_scenario(name: str) -> dict[str, Any]:
+    def run_scenario(name: str, *arguments: str) -> dict[str, Any]:
         home = tmp_path / 'home'
         home.mkdir(exist_ok=True)
         environment = dict(
@@ -105,7 +105,7 @@ def run(display: str, tmp_path: Path) -> Any:
             XDG_CACHE_HOME=str(tmp_path / 'cache'),
         )
         result = subprocess.run(
-            ['dbus-run-session', '--', sys.executable, str(DRIVER), name],
+            ['dbus-run-session', '--', sys.executable, str(DRIVER), name, *arguments],
             env=environment,
             capture_output=True,
             text=True,
@@ -290,3 +290,38 @@ def test_about_shows_the_version_and_system(run: Any) -> None:
     assert result['version'].split('\n')[0] == __version__
     assert result['system'].startswith(f'Tileminal {__version__}')
     assert 'GTK 3.' in result['system'] and 'VTE 0.' in result['system']
+
+
+def test_a_command_runs_once_in_a_new_window(run: Any, tmp_path: Path) -> None:
+    home = tmp_path / 'home'
+    home.mkdir(exist_ok=True)
+    (home / '.bashrc').write_text('export FROM_BASHRC=yes\n')
+    folder = tmp_path / 'project folder'
+    folder.mkdir()
+    script = 'printf "%s|%s\\n" "$FROM_BASHRC" "$1" >> marker'
+    result = run('run_command', '-w', str(folder), '--', 'sh', '-c', script, 'sh', 'arg with spaces')
+    # In the given folder, with the interactive shell's environment and the arguments as given
+    checked = {key: result[key] for key in ('windows', 'panes', 'cwd', 'marker')}
+    # No window was open: the command gets one of its own
+    assert checked == {'windows': 1, 'panes': 1, 'cwd': str(folder), 'marker': 'yes|arg with spaces\n'}
+    # The restored pane is a plain shell: the command does not run again
+    restored = run('report_state')['layouts']
+    assert len(restored) == 1 and len(restored[0]) == 1 and isinstance(restored[0][0], str)
+    assert (folder / 'marker').read_text() == 'yes|arg with spaces\n'
+
+
+def test_a_command_joins_the_open_window_last_in_reading_order(run: Any, tmp_path: Path) -> None:
+    saved = run('restore_save')
+    start: list[Any] = saved['layouts'][0][0]
+    left, (top_right, bottom_right) = start[2], start[3][2:]
+    folder = tmp_path / 'project'
+    folder.mkdir()
+    result = run('run_command', '-w', str(folder), '--', 'sh', '-c', 'echo ran >> marker')
+    assert (result['windows'], result['panes'], result['cwd'], result['marker']) == (1, 4, str(folder), 'ran\n')
+    # Split off the bottom right terminal of the current tab, to its right; the other tab is unchanged
+    tab, other_tab = result['layouts'][0]
+    assert tab[:3] == saved['layouts'][0][0][:3] and tab[2] == left
+    right = tab[3]
+    assert right[:3] == [1, 0.5, top_right]
+    assert right[3][0] == 0 and right[3][2:] == [bottom_right, result['command_pane']]
+    assert other_tab == saved['layouts'][0][1]

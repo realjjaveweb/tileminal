@@ -28,7 +28,13 @@ ZOOM_KEYS = {'plus': 1, 'equal': 1, 'kp_add': 1, 'minus': -1, 'kp_subtract': -1,
 
 
 class TerminalWindow(Gtk.ApplicationWindow):
-    def __init__(self, app: Application, data: dict[str, Any] | None = None, cwd: str | None = None) -> None:
+    def __init__(
+        self,
+        app: Application,
+        data: dict[str, Any] | None = None,
+        cwd: str | None = None,
+        command: list[str] | None = None,
+    ) -> None:
         super().__init__(application=app)
         self.app = app
         self.mover = PaneMover(self)
@@ -57,7 +63,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
         if data:
             self._restore(data)
         else:
-            self.add_tab(cwd=cwd)
+            self.add_tab(cwd=cwd, command=command)
         self.set_default_size(*self.normal_size)
         self.notebook.show()
         self.header.show_all()
@@ -171,13 +177,15 @@ class TerminalWindow(Gtk.ApplicationWindow):
         pane = self.active_pane()
         return pane.cwd() if pane else HOME
 
-    def add_tab(self, cwd: str | None = None, layout: Node | None = None, focus: bool = True) -> Tab:
+    def add_tab(
+        self, cwd: str | None = None, layout: Node | None = None, focus: bool = True, command: list[str] | None = None
+    ) -> Tab:
         if layout:
             tab = Tab(build_tree(self.app, layout['child']), tab_id=layout.get('uuid'), name=layout.get('name'))
             wanted = layout.get(ACTIVE_PANE_KEY)
             tab.active_pane = next((pane for pane in tab.panes() if pane.uuid == wanted), None)
         else:
-            tab = Tab(Pane(self.app, cwd=cwd))
+            tab = Tab(Pane(self.app, cwd=cwd, command=command))
         index = self.notebook.append_page(tab, self._tab_label(tab))
         self.notebook.set_tab_reorderable(tab, True)
         self.notebook.child_set_property(tab, 'tab-expand', True)

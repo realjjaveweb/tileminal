@@ -1,6 +1,6 @@
 """Runs Tileminal with a scripted scenario; started by test_ui.py on a headless display.
 
-    python3 driver.py SCENARIO
+    python3 driver.py SCENARIO [TILEMINAL ARGUMENTS...]
 
 A scenario is a generator: it does something, then yields a ``Wait`` for what has to happen
 before it continues. There are no fixed sleeps: every wait names its condition and fails with
@@ -288,6 +288,30 @@ def about(app: Application) -> Iterator[Wait]:
     )
     dialog.response(Gtk.ResponseType.DELETE_EVENT)
     yield Wait('the dialog to close', lambda: not dialogs() and app.about is None)
+    logout(app)
+
+
+@scenario
+def run_command(app: Application) -> Iterator[Wait]:
+    """Started with ``-w DIR -- COMMAND``, where the command writes a line to DIR/marker; the command runs in
+    the last terminal of the current tab."""
+    window = first(app)
+    pane = panes(window)[-1]
+    marker = Path(pane.cwd()) / 'marker'
+    yield Wait('the command to write its marker', lambda: marker.exists() and marker.read_text().endswith('\n'))
+
+    def shell_argv() -> list[str]:
+        return Path(f'/proc/{pane.child_pid}/cmdline').read_bytes().decode().split('\0')[:-1]
+
+    yield Wait('the interactive shell to take over', lambda: shell_argv() == ['/bin/bash'])
+    report(
+        windows=len(app.windows()),
+        panes=len(panes(window)),
+        cwd=pane.cwd(),
+        marker=marker.read_text(),
+        layouts=layouts(app),
+        command_pane=pane.uuid,
+    )
     logout(app)
 
 
@@ -783,7 +807,7 @@ def main() -> int:
     # Every scenario starts with the restored (or new) windows ready
     GLib.timeout_add(POLL_MS, start)
     app.connect('shutdown', on_shutdown)
-    return int(app.run(sys.argv[:1]))
+    return int(app.run(sys.argv[:1] + sys.argv[2:]))
 
 
 if __name__ == '__main__':

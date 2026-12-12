@@ -122,7 +122,14 @@ tileminal                    restore the last session
 tileminal --fresh            start empty
 tileminal -w DIR             open a window in DIR
 tileminal --session FILE     open a saved session file as a tab
+tileminal -w DIR -- CMD ...  run a command in a new terminal in DIR; its shell stays open afterwards
 ```
+
+The new terminal is split off the current tab of the last used window, to the right of its bottom right
+terminal, so it comes last in reading order; when no window is open, it gets a window of its own. The command
+runs in your interactive shell, so it sees the same environment as one typed at the prompt;
+Ctrl+C stops just the command. It is never run again when the session is restored. This also makes Tileminal
+usable as the default terminal for `xdg-terminal-exec`, and for "open in terminal" launchers of file managers.
 
 Each shell gets a `TERMINAL_PANE_ID` environment variable that stays the same across restarts, handy for
 per-terminal history files or scripts.
