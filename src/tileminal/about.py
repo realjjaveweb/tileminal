@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 import platform
 from collections.abc import Mapping
@@ -10,24 +9,13 @@ from pathlib import Path
 
 from tileminal import APP_ID, APP_NAME, __version__
 from tileminal._gi import Gdk, GdkPixbuf, GLib, Gtk, Vte
+from tileminal.build_info import build
 from tileminal.i18n import _
 
 WEBSITE = 'https://realjjaveweb.github.io/tileminal/'
 DONATION = 'https://ko-fi.com/javeweb'
 # The folder the app runs from, with the app icon in data/; the snap contains the same tree
 SOURCE = Path(__file__).resolve().parents[2]
-# Written by the CI snap build (never committed): the GitHub Actions run number and the commit it built
-BUILD_FILE = Path(__file__).with_name('build.json')
-
-
-def build(path: Path = BUILD_FILE) -> str:
-    """The CI build this copy comes from, e.g. "build 57 (a779662)"; empty for anything not built by CI."""
-    try:
-        data = json.loads(path.read_text())
-        run, commit = str(data['run']), str(data['commit'])
-    except (OSError, ValueError, KeyError, TypeError):
-        return ''
-    return f'build {run} ({commit[:7]})' if run and commit else ''
 
 
 def system_information(environ: Mapping[str, str] = os.environ) -> str:

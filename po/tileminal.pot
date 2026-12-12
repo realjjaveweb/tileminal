@@ -5,23 +5,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/tileminal/about.py:54
+#: src/tileminal/about.py:42
 msgid "Copy"
 msgstr ""
 
-#: src/tileminal/about.py:64
+#: src/tileminal/about.py:52
 msgid "System details"
 msgstr ""
 
-#: src/tileminal/about.py:95
+#: src/tileminal/about.py:83
 msgid "Terminal with tabs, splits and a session that survives restarts"
 msgstr ""
 
-#: src/tileminal/about.py:97
+#: src/tileminal/about.py:85
 msgid "Website"
 msgstr ""
 
-#: src/tileminal/about.py:103
+#: src/tileminal/about.py:91
 msgid "Support Tileminal on Ko-fi ☕"
 msgstr ""
 

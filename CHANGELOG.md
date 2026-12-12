@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 - 2026-12-12
+
+- The build line code is kept apart from the About dialog, so its tests run without GTK
+
 ## 1.3.0 - 2026-12-12
 
 - About dialog with the version, the CI build it comes from and system details to copy
