@@ -22,6 +22,7 @@ from typing import Any
 
 from tileminal import APP_ID, APP_NAME
 from tileminal._gi import Gio, GLib, GLibUnix, Gtk
+from tileminal.about import about_dialog
 from tileminal.config import Config
 from tileminal.files import HOME
 from tileminal.i18n import _
@@ -91,6 +92,7 @@ class Application(Gtk.Application):
         self.hold_until = 0.0
         self.burst: CloseBurst | None = None
         self._save_source: int | None = None
+        self.about: Gtk.AboutDialog | None = None
 
     def do_startup(self) -> None:
         Gtk.Application.do_startup(self)
@@ -106,6 +108,7 @@ class Application(Gtk.Application):
             'clear-closed': self.clear_closed,
             'open-config': self.open_config,
             'reload-config': self.reload_config,
+            'about': self.show_about,
             # The desktop's "Quit" for the app (e.g. on the dock icon) activates this action too
             'quit': self.quit_all,
         }.items():
@@ -155,6 +158,15 @@ class Application(Gtk.Application):
             TerminalWindow(self, data=window).present()
         if not windows and open_window:
             self.new_window()
+
+    def show_about(self) -> None:
+        """The About dialog over the last used window; only one at a time."""
+        if self.about is not None:
+            self.about.present()
+            return
+        self.about = about_dialog(self.get_active_window())
+        self.about.connect('destroy', lambda _dialog: setattr(self, 'about', None))
+        self.about.present()
 
     def new_window(self, cwd: str | None = None) -> TerminalWindow:
         window = TerminalWindow(self, cwd=cwd or HOME)

@@ -5,15 +5,35 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/tileminal/app.py:67
+#: src/tileminal/about.py:53
+msgid "Copy"
+msgstr ""
+
+#: src/tileminal/about.py:58
+msgid "System details"
+msgstr ""
+
+#: src/tileminal/about.py:79
+msgid "Terminal with tabs, splits and a session that survives restarts"
+msgstr ""
+
+#: src/tileminal/about.py:81
+msgid "Website"
+msgstr ""
+
+#: src/tileminal/about.py:87
+msgid "Support Tileminal on Ko-fi"
+msgstr ""
+
+#: src/tileminal/app.py:68
 msgid "Start without restoring the last session"
 msgstr ""
 
-#: src/tileminal/app.py:74
+#: src/tileminal/app.py:75
 msgid "Open a new window in this directory"
 msgstr ""
 
-#: src/tileminal/app.py:82
+#: src/tileminal/app.py:83
 msgid "Open a session file as a tab (repeatable)"
 msgstr ""
 
@@ -43,7 +63,7 @@ msgid_plural "Window, {count} tabs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tileminal/history.py:57 src/tileminal/window.py:114 src/tileminal/window.py:95
+#: src/tileminal/history.py:57 src/tileminal/window.py:115 src/tileminal/window.py:95
 msgid "Recently Closed"
 msgstr ""
 
@@ -55,7 +75,7 @@ msgstr ""
 msgid "Nothing closed yet"
 msgstr ""
 
-#: src/tileminal/pane.py:56 src/tileminal/window.py:69 src/tileminal/window.py:197
+#: src/tileminal/pane.py:56 src/tileminal/window.py:69 src/tileminal/window.py:198
 msgid "Rename…"
 msgstr ""
 
@@ -95,7 +115,7 @@ msgstr ""
 msgid "Split Right"
 msgstr ""
 
-#: src/tileminal/pane.py:74 src/tileminal/window.py:119
+#: src/tileminal/pane.py:74 src/tileminal/window.py:120
 msgid "Search (Ctrl+Shift+F)"
 msgstr ""
 
@@ -229,7 +249,7 @@ msgstr ""
 msgid "Empty shows the terminal title"
 msgstr ""
 
-#: src/tileminal/window.py:205
+#: src/tileminal/window.py:206
 msgid "Close Tab"
 msgstr ""
 
@@ -282,5 +302,9 @@ msgid "Reload Config"
 msgstr ""
 
 #: src/tileminal/window.py:103
+msgid "About Tileminal"
+msgstr ""
+
+#: src/tileminal/window.py:104
 msgid "Quit All"
 msgstr ""

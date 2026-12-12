@@ -17,4 +17,5 @@ First release.
 - Search in each terminal, with match case, whole word and regular expressions, a match counter and a
   question before wrapping around; each terminal remembers its last search
 - Right-click goes to programs that use the mouse, Shift+right-click opens the menu there
+- About dialog with the version, the build (snap revision or git commit) and system details to copy
 - Ready for translations (gettext), with a template of all UI texts

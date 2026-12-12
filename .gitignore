@@ -6,8 +6,9 @@ dist/
 .venv/
 .mypy_cache/
 .pytest_cache/
-# Snap builds
+# Snap builds, and the build details CI writes into them
 *.snap
 parts/
 stage/
 prime/
+src/tileminal/build.json
