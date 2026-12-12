@@ -81,6 +81,10 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
 
 Ctrl+click opens links. Double-click a tab to rename it, middle-click to close it.
 
+Right-click opens the terminal's menu. Programs that use the mouse themselves (full-screen apps such as Claude
+Code, mc or vim with mouse support) get the right-click instead, the same as in other terminals: there,
+right-click text the program selected to copy it, and Shift+right-click opens the menu.
+
 ## What comes back
 
 | You... | Next start |

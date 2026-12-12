@@ -264,3 +264,13 @@ def test_missing_desktop_schema_does_not_abort(tmp_path: Path) -> None:
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == 'None None'
+
+
+def test_right_click_goes_to_programs_that_use_the_mouse(run: Any) -> None:
+    result = run('right_click_menu')
+    # Nothing selected: Copy is off and says how to copy, also text selected by a program
+    menu = ['To copy, select text, then right-click it', '_Paste', '_Search…']
+    assert [labels[:3] for labels in result['shell']] == [menu]
+    # A program that reports mouse clicks gets the right-click; Shift+right-click still opens the menu
+    assert result['program'] == []
+    assert [labels[:3] for labels in result['program_shift']] == [menu]

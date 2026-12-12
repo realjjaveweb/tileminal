@@ -181,6 +181,53 @@ def close_plain_window(app: Application) -> Iterator[Wait]:
     yield from ()
 
 
+def right_click(pane: Pane, shift: bool = False) -> None:
+    """A right button press and release in the middle of the terminal, as the window system sends them."""
+    term = pane.term
+    for kind in (Gdk.EventType.BUTTON_PRESS, Gdk.EventType.BUTTON_RELEASE):
+        event = Gdk.Event.new(kind)
+        _events.append(event)
+        event.button.window = term.get_window()
+        event.button.send_event = 1
+        event.button.time = Gtk.get_current_event_time()
+        event.button.x = term.get_allocated_width() / 2
+        event.button.y = term.get_allocated_height() / 2
+        event.button.button = 3
+        event.button.state = Gdk.ModifierType.SHIFT_MASK if shift else 0
+        event.button.set_device(Gdk.Display.get_default().get_default_seat().get_pointer())
+        term.event(event)
+
+
+@scenario
+def right_click_menu(app: Application) -> Iterator[Wait]:
+    """The menu opens in a shell; a program that uses the mouse gets the right-click instead."""
+    pane = panes(first(app))[0]
+    menus: list[list[str]] = []
+
+    def record_menu(event: Gdk.EventButton) -> None:
+        menu = pane.build_context_menu(None)
+        menus.append([item.get_label() for item in menu.get_children() if isinstance(item, Gtk.MenuItem)])
+
+    pane.context_menu = record_menu  # type: ignore[method-assign]
+    right_click(pane)
+    report(shell=menus[:])
+    # The program turns on mouse reporting and shows what it receives, made visible by cat -v
+    pane.term.feed_child(b"printf '\\033[?1000h'; echo READ''Y; cat -v\n")
+
+    def lines() -> list[str]:
+        return [line.strip() for line in pane.term.get_text_format(Vte.Format.TEXT).splitlines()]
+
+    yield Wait('the program to start', lambda: 'READY' in lines())
+    menus.clear()
+    right_click(pane)
+    pane.term.feed_child(b'\n')
+    yield Wait('the click to reach the program', lambda: '^[[M' in pane.term.get_text_format(Vte.Format.TEXT))
+    report(program=menus[:])
+    right_click(pane, shift=True)
+    report(program_shift=menus[:])
+    logout(app)
+
+
 @scenario
 def report_state(app: Application) -> Iterator[Wait]:
     report(layouts=layouts(app), closed=closed(app))
