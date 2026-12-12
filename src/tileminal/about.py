@@ -46,18 +46,19 @@ def system_information(environ: Mapping[str, str] = os.environ) -> str:
     return '\n'.join(lines)
 
 
-def system_details() -> Gtk.Expander:
-    """The system information, folded away, with a button to copy it into a bug report."""
+def system_details() -> Gtk.Frame:
+    """The system information in a titled frame, always shown so the dialog keeps its size, with a button to
+    copy it into a bug report."""
     text = system_information()
     label = Gtk.Label(label=text, selectable=True, justify=Gtk.Justification.CENTER, name='system-information')
     copy = Gtk.Button(label=_('Copy'), halign=Gtk.Align.CENTER)
     copy.connect('clicked', lambda _button: Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(text, -1))
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=6)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin=10)
     box.pack_start(label, False, False, 0)
     box.pack_start(copy, False, False, 0)
-    expander = Gtk.Expander(label=_('System details'), halign=Gtk.Align.CENTER, margin_bottom=12)
-    expander.add(box)
-    return expander
+    frame = Gtk.Frame(label=_('System details'), label_xalign=0.5, margin_start=24, margin_end=24, margin_bottom=12)
+    frame.add(box)
+    return frame
 
 
 def set_logo(dialog: Gtk.AboutDialog) -> None:
@@ -84,7 +85,8 @@ def about_dialog(parent: Gtk.Window | None) -> Gtk.AboutDialog:
     )
     set_logo(dialog)
     content = dialog.get_content_area()
-    support = Gtk.LinkButton(uri=DONATION, label=_('Support Tileminal on Ko-fi'), halign=Gtk.Align.CENTER)
+    support = Gtk.Button(label=_('Support Tileminal on Ko-fi'), halign=Gtk.Align.CENTER, margin_bottom=6)
+    support.connect('clicked', lambda _button: Gtk.show_uri_on_window(dialog, DONATION, Gtk.get_current_event_time()))
     details = system_details()
     # Only these: the content area also holds the dialog's own hidden pages, e.g. the empty Credits page
     for widget in (support, details):
@@ -94,7 +96,7 @@ def about_dialog(parent: Gtk.Window | None) -> Gtk.AboutDialog:
     if header is not None:
         # Without credits the page switcher in the title is hidden but still takes the title's place
         header.set_custom_title(None)
-    # The dialog focuses its first link, which draws a focus frame around it; nothing needs the focus here
+    # The dialog would focus the first button, which draws a focus frame around it; nothing needs the focus here
     dialog.connect('map', lambda each: GLib.idle_add(each.set_focus, None))
     dialog.connect('response', lambda each, _response: each.destroy())
     return dialog
