@@ -63,27 +63,23 @@ msgstr ""
 msgid "Maximize"
 msgstr ""
 
-#: src/tileminal/pane.py:463
-msgid "_Copy"
-msgstr ""
-
-#: src/tileminal/pane.py:464
+#: src/tileminal/pane.py:473
 msgid "_Paste"
 msgstr ""
 
-#: src/tileminal/pane.py:465
+#: src/tileminal/pane.py:474
 msgid "_Search…"
 msgstr ""
 
-#: src/tileminal/pane.py:467
+#: src/tileminal/pane.py:476
 msgid "Split _Right"
 msgstr ""
 
-#: src/tileminal/pane.py:468
+#: src/tileminal/pane.py:477
 msgid "Split _Down"
 msgstr ""
 
-#: src/tileminal/pane.py:470
+#: src/tileminal/pane.py:479
 msgid "Close _Pane"
 msgstr ""
 
@@ -107,15 +103,23 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: src/tileminal/pane.py:460
+#: src/tileminal/pane.py:464
 msgid "_Open Link"
 msgstr ""
 
-#: src/tileminal/pane.py:461
+#: src/tileminal/pane.py:465
 msgid "Copy _Link"
 msgstr ""
 
-#: src/tileminal/pane.py:443
+#: src/tileminal/pane.py:468
+msgid "_Copy"
+msgstr ""
+
+#: src/tileminal/pane.py:472
+msgid "To copy, select text, then right-click it"
+msgstr ""
+
+#: src/tileminal/pane.py:447
 msgid "Cannot open {link}: {error}"
 msgstr ""
 

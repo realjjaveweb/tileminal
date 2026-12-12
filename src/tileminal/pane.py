@@ -429,8 +429,12 @@ class Pane(Gtk.Box):
             if link:
                 self.open_link(link)
                 return True
-        # Shift+right-click goes to the program in the terminal instead
-        if event.button == 3 and not event.state & Gdk.ModifierType.SHIFT_MASK:
+        if event.button == 3:
+            # A program that uses the mouse (e.g. a full-screen app with its own selection) gets the click first,
+            # as in other VTE terminals; VTE's own handling reports whether the program took it. Shift+right-click
+            # always opens the menu.
+            if not event.state & Gdk.ModifierType.SHIFT_MASK and Vte.Terminal.do_button_press_event(self.term, event):
+                return True
             self.term.grab_focus()
             self.context_menu(event)
             return True
@@ -460,7 +464,12 @@ class Pane(Gtk.Box):
             item(_('_Open Link'), lambda: self.open_link(link))
             item(_('Copy _Link'), lambda: Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(link, -1))
             menu.append(Gtk.SeparatorMenuItem())
-        item(_('_Copy'), self.copy, self.term.get_has_selection())
+        if self.term.get_has_selection():
+            item(_('_Copy'), self.copy)
+        else:
+            # Says how to copy: text a program that uses the mouse selected is only known to that program, and a
+            # right-click on it goes to the program, which copies it
+            item(_('To copy, select text, then right-click it'), self.copy, False)
         item(_('_Paste'), self.paste)
         item(_('_Search…'), self.search)
         menu.append(Gtk.SeparatorMenuItem())
