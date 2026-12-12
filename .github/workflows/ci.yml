@@ -64,6 +64,8 @@ jobs:
         run: |
           # The recipe's scripts call craftctl, which the image keeps outside the default PATH
           export PATH="/usr/libexec/snapcraft:$PATH"
+          # Which build this is, for the About dialog; git-ignored, so it only exists in built packages
+          printf '{"run": "%s", "commit": "%s"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > src/tileminal/build.json
           snapcraft pack --destructive-mode
           echo "snap=$(ls ./*.snap)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7

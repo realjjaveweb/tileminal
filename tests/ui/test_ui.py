@@ -24,6 +24,8 @@ from typing import Any
 
 import pytest
 
+from tileminal import __version__
+
 DRIVER = Path(__file__).with_name('driver.py')
 
 pytestmark = pytest.mark.skipif(
@@ -274,3 +276,17 @@ def test_right_click_goes_to_programs_that_use_the_mouse(run: Any) -> None:
     # A program that reports mouse clicks gets the right-click; Shift+right-click still opens the menu
     assert result['program'] == []
     assert [labels[:3] for labels in result['program_shift']] == [menu]
+
+
+def test_about_shows_the_version_and_system(run: Any) -> None:
+    result = run('about')
+    assert result['menu'] == ['app.about', 'app.quit']
+    # One dialog, over the window, however often it is opened
+    assert result['dialogs'] == 1 and result['parent']
+    # Nothing to credit: no Credits page
+    assert not result['credits']
+    # System details start folded and unfold without changing the dialog's width
+    assert result['details_folded_at_first'] and result['details_unfold'] and result['width_kept']
+    assert result['version'].split('\n')[0] == __version__
+    assert result['system'].startswith(f'Tileminal {__version__}')
+    assert 'GTK 3.' in result['system'] and 'VTE 0.' in result['system']

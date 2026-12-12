@@ -100,6 +100,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
             [(_('Search…'), 'win.search')],
             [(_('Zoom In'), 'win.zoom-in'), (_('Zoom Out'), 'win.zoom-out'), (_('Normal Size'), 'win.zoom-reset')],
             [(_('Open Config File'), 'app.open-config'), (_('Reload Config'), 'app.reload-config')],
+            [(_('About Tileminal'), 'app.about')],
             [(_('Quit All'), 'app.quit')],
         ):
             items = Gio.Menu()

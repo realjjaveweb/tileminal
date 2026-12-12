@@ -228,6 +228,69 @@ def right_click_menu(app: Application) -> Iterator[Wait]:
     logout(app)
 
 
+def menu_actions(window: TerminalWindow) -> list[str]:
+    """The actions of the main menu, in order."""
+    button = next(each for each in window.header.get_children() if isinstance(each, Gtk.MenuButton))
+    model = button.get_menu_model()
+    actions = []
+    for i in range(model.get_n_items()):
+        section = model.get_item_link(i, 'section')
+        for j in range(section.get_n_items()):
+            actions.append(section.get_item_attribute_value(j, 'action', None).unpack())
+    return actions
+
+
+def find_named(widget: Gtk.Widget, name: str) -> Gtk.Widget | None:
+    """The widget called ``name`` (its widget name, or its id in a GTK template) in ``widget``, or ``widget``."""
+    if name in (widget.get_name(), Gtk.Buildable.get_name(widget)):
+        return widget
+    for child in widget.get_children() if isinstance(widget, Gtk.Container) else []:
+        found = find_named(child, name)
+        if found is not None:
+            return found
+    return None
+
+
+@scenario
+def about(app: Application) -> Iterator[Wait]:
+    """About, from the main menu: once, and again while it is open."""
+
+    def dialogs() -> list[Gtk.AboutDialog]:
+        return [
+            each for each in Gtk.Window.list_toplevels() if isinstance(each, Gtk.AboutDialog) and each.get_visible()
+        ]
+
+    window = first(app)
+    app.activate_action('about', None)
+    yield Wait('the About dialog', lambda: len(dialogs()) == 1)
+    app.activate_action('about', None)
+    dialog = dialogs()[0]
+    report(
+        menu=menu_actions(window)[-2:],
+        dialogs=len(dialogs()),
+        version=dialog.get_version(),
+        system=label.get_text() if isinstance(label := find_named(dialog, 'system-information'), Gtk.Label) else '',
+        parent=dialog.get_transient_for() is window,
+        credits=bool((page := find_named(dialog, 'credits_page')) and page.get_visible()),
+    )
+    toggle = find_named(dialog, 'system-details-toggle')
+    assert isinstance(toggle, Gtk.Expander)
+    revealer = toggle.get_parent().get_child()
+    assert isinstance(revealer, Gtk.Revealer)
+    folded = revealer.get_reveal_child()
+    width = dialog.get_allocated_width()
+    toggle.set_expanded(True)
+    yield Wait('the system details to unfold', lambda: revealer.get_child_revealed())
+    report(
+        details_folded_at_first=not folded,
+        details_unfold=revealer.get_reveal_child(),
+        width_kept=dialog.get_allocated_width() == width,
+    )
+    dialog.response(Gtk.ResponseType.DELETE_EVENT)
+    yield Wait('the dialog to close', lambda: not dialogs() and app.about is None)
+    logout(app)
+
+
 @scenario
 def report_state(app: Application) -> Iterator[Wait]:
     report(layouts=layouts(app), closed=closed(app))
