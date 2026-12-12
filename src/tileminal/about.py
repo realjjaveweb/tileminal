@@ -56,7 +56,10 @@ def system_details() -> Gtk.Frame:
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin=10)
     box.pack_start(label, False, False, 0)
     box.pack_start(copy, False, False, 0)
-    revealer = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, reveal_child=False)
+    # Sliding keeps the folded content's width reserved; with no duration it opens and closes at once
+    revealer = Gtk.Revealer(
+        transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=0, reveal_child=False
+    )
     revealer.add(box)
     toggle = Gtk.Expander(label=_('System details'), name='system-details-toggle')
     frame = Gtk.Frame(label_widget=toggle, label_xalign=0.5, margin_start=24, margin_end=24, margin_bottom=12)
@@ -97,7 +100,7 @@ def about_dialog(parent: Gtk.Window | None) -> Gtk.AboutDialog:
     )
     set_logo(dialog)
     content = dialog.get_content_area()
-    support = Gtk.Button(label=_('Support Tileminal on Ko-fi'), halign=Gtk.Align.CENTER, margin_bottom=6)
+    support = Gtk.Button(label=_('Support Tileminal on Ko-fi ☕'), halign=Gtk.Align.CENTER, margin_bottom=6)
     # The highlighted button of the dialog, so it is not overlooked
     support.get_style_context().add_class('suggested-action')
     support.connect('clicked', lambda _button: Gtk.show_uri_on_window(dialog, DONATION, Gtk.get_current_event_time()))
