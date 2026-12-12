@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.0 - 2026-12-12
+
+- About dialog with the version, the CI build it comes from and system details to copy
+
+## 1.2.1 - 2026-12-12
+
+- Fixed: in programs that use the mouse (e.g. full-screen apps such as Claude Code), right-click goes to the
+  program, the same as in other terminals, so text it selected can be copied; Shift+right-click opens the
+  menu there
+
+## 1.2.0 - 2026-12-05
+
+- Search in each terminal, with match case, whole word and regular expressions, a match counter and a
+  question before wrapping around; each terminal remembers its last search
+
+## 1.1.0 - 2026-11-29
+
+- Asturian, Spanish and Catalan translations
+
+## 1.0.1 - 2026-11-18
+
+- Fixed: a crash on start without the GNOME settings schemas, or with GLibUnix lacking signal_add
+- Fixed: the snap package missed Python and the SVG icon loader, its shells exited at once and its menu
+  entry had no icon
+
 ## 1.0.0 - 2026-11-17
 
 First release.
@@ -14,8 +39,4 @@ First release.
 - Session file written atomically after a read-back check, with the previous versions kept
 - Settings file with font, colours, cursor, scrollback and history sizes
 - Installer with optional pinning to the dock, and a snap package recipe
-- Search in each terminal, with match case, whole word and regular expressions, a match counter and a
-  question before wrapping around; each terminal remembers its last search
-- Right-click goes to programs that use the mouse, Shift+right-click opens the menu there
-- About dialog with the version, the build (snap revision or git commit) and system details to copy
 - Ready for translations (gettext), with a template of all UI texts
