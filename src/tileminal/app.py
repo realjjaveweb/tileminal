@@ -83,6 +83,22 @@ class Application(Gtk.Application):
             _('Open a session file as a tab (repeatable)'),
             'FILE',
         )
+        # Everything after "--" (or from the first argument that is not an option); --help only shows the
+        # argument part of it, the summary explains it
+        self.add_main_option(
+            GLib.OPTION_REMAINING,
+            0,
+            GLib.OptionFlags.NONE,
+            GLib.OptionArg.STRING_ARRAY,
+            '',
+            _('[-- COMMAND [ARGUMENTS…]]'),
+        )
+        self.set_option_context_summary(
+            _(
+                'A COMMAND runs in a new terminal in the working directory, split off the last used window; '
+                'its shell stays open when it ends.'
+            )
+        )
         self.config = Config()
         self.store = SessionStore(keep=self.config.get_int('session_history', 1))
         self.closed: list[ClosedEntry] = []
@@ -128,17 +144,20 @@ class Application(Gtk.Application):
         base = command_line.get_cwd() or HOME
         cwd = os.path.normpath(os.path.join(base, options.get('working-directory') or '.'))
         sessions = [os.path.normpath(os.path.join(base, path)) for path in options.get('session') or []]
+        command = options.get(GLib.OPTION_REMAINING) or None
 
         if not self.started:
             self.started = True
-            explicit = bool(sessions) or 'working-directory' in options
+            explicit = bool(sessions) or 'working-directory' in options or bool(command)
             self.restore(fresh=bool(options.get('fresh')), open_window=not explicit)
             # An explicit directory (e.g. "Open in Terminal") gets its own window next to the restored ones
-            if 'working-directory' in options:
+            if 'working-directory' in options and not command:
                 self.new_window(cwd)
-        elif not sessions:
+        elif not command and not sessions:
             self.new_window(cwd)
 
+        if command:
+            self.run_command(cwd, command)
         if sessions:
             window = self.new_window(cwd)
             placeholder = window.tabs()[0]
@@ -168,8 +187,26 @@ class Application(Gtk.Application):
         self.about.connect('destroy', lambda _dialog: setattr(self, 'about', None))
         self.about.present()
 
-    def new_window(self, cwd: str | None = None) -> TerminalWindow:
-        window = TerminalWindow(self, cwd=cwd or HOME)
+    def run_command(self, cwd: str, command: list[str]) -> None:
+        """Run ``command`` in a new split in the current tab of the last used window, so it joins what is
+        already open; in a new window when none is open. The new terminal comes last in reading order: to the
+        right of the tab's bottom right terminal."""
+        last = self.get_active_window()
+        window = last if isinstance(last, TerminalWindow) and not last.closing else None
+        if window is None and self.windows():
+            window = self.windows()[-1]
+        tab = window.current_tab() if window is not None else None
+        # Panes come in reading order: left before right, top before bottom
+        pane = tab.panes()[-1] if tab is not None and tab.panes() else None
+        if window is None or pane is None:
+            self.new_window(cwd, command)
+            return
+        window.split(pane, HORIZONTAL, Pane(self, cwd=cwd, command=command))
+        window.present()
+
+    def new_window(self, cwd: str | None = None, command: list[str] | None = None) -> TerminalWindow:
+        """A window with one pane in ``cwd``; with a ``command``, that pane runs it before its shell."""
+        window = TerminalWindow(self, cwd=cwd or HOME, command=command)
         window.present()
         self.schedule_save()
         return window

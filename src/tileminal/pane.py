@@ -12,6 +12,7 @@ from tileminal._gi import Gdk, Gio, GLib, Gtk, Pango, Vte
 from tileminal.files import HOME, shorten_home
 from tileminal.geometry import Zone
 from tileminal.i18n import _
+from tileminal.launch import run_then_shell
 from tileminal.model import DEFAULT_PROFILE_ID, Node
 from tileminal.search import SearchBar
 from tileminal.snap import shell_command
@@ -181,6 +182,7 @@ class Pane(Gtk.Box):
         profile: str | None = None,
         custom_title: str = '',
         search_state: Any = None,
+        command: list[str] | None = None,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.app = app
@@ -227,7 +229,7 @@ class Pane(Gtk.Box):
         self.term.connect('focus-in-event', self.on_focus_in)
         self.term.connect('button-press-event', self.on_button_press)
         self.show_all()
-        self.spawn()
+        self.spawn(command)
 
     # --- where the pane is
 
@@ -256,14 +258,16 @@ class Pane(Gtk.Box):
         self.term.set_cursor_shape(CURSOR_SHAPES.get(config['cursor_shape'], Vte.CursorShape.BLOCK))
         self.term.set_colors(*colors(config))
 
-    def spawn(self) -> None:
+    def spawn(self, command: list[str] | None = None) -> None:
+        """Start the user's shell; with a ``command``, the shell runs it first. The command is not saved
+        with the pane, so a restored session never runs it again."""
         shell = os.environ.get('SHELL') or '/bin/bash'
         if not os.access(shell, os.X_OK):
             shell = '/bin/bash'
         self.term.spawn_async(
             Vte.PtyFlags.DEFAULT,
             self.last_cwd,
-            shell_command([shell]),
+            shell_command(run_then_shell(shell, command) if command else [shell]),
             [f'TERMINAL_PANE_ID={self.uuid}'],
             GLib.SpawnFlags.SEARCH_PATH,
             None,
