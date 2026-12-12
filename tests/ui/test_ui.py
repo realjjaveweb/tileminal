@@ -285,6 +285,8 @@ def test_about_shows_the_version_and_system(run: Any) -> None:
     assert result['dialogs'] == 1 and result['parent']
     # Nothing to credit: no Credits page
     assert not result['credits']
+    # System details start folded and unfold without changing the dialog's width
+    assert result['details_folded_at_first'] and result['details_unfold'] and result['width_kept']
     assert result['version'].split('\n')[0] == __version__
     assert result['system'].startswith(f'Tileminal {__version__}')
     assert 'GTK 3.' in result['system'] and 'VTE 0.' in result['system']

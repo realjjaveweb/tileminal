@@ -47,8 +47,8 @@ def system_information(environ: Mapping[str, str] = os.environ) -> str:
 
 
 def system_details() -> Gtk.Frame:
-    """The system information in a titled frame, always shown so the dialog keeps its size, with a button to
-    copy it into a bug report."""
+    """The system information in a titled frame, folded away by default, with a button to copy it into a bug
+    report. The title folds it out; the folded content keeps its width, so unfolding only adds height."""
     text = system_information()
     label = Gtk.Label(label=text, selectable=True, justify=Gtk.Justification.CENTER, name='system-information')
     copy = Gtk.Button(label=_('Copy'), halign=Gtk.Align.CENTER)
@@ -56,8 +56,20 @@ def system_details() -> Gtk.Frame:
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin=10)
     box.pack_start(label, False, False, 0)
     box.pack_start(copy, False, False, 0)
-    frame = Gtk.Frame(label=_('System details'), label_xalign=0.5, margin_start=24, margin_end=24, margin_bottom=12)
-    frame.add(box)
+    revealer = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, reveal_child=False)
+    revealer.add(box)
+    toggle = Gtk.Expander(label=_('System details'), name='system-details-toggle')
+    frame = Gtk.Frame(label_widget=toggle, label_xalign=0.5, margin_start=24, margin_end=24, margin_bottom=12)
+    frame.add(revealer)
+
+    def on_toggled(*_args: object) -> None:
+        expanded = toggle.get_expanded()
+        revealer.set_reveal_child(expanded)
+        # A folded frame would be a flat empty box under its title
+        frame.set_shadow_type(Gtk.ShadowType.ETCHED_IN if expanded else Gtk.ShadowType.NONE)
+
+    toggle.connect('notify::expanded', on_toggled)
+    on_toggled()
     return frame
 
 
@@ -86,6 +98,8 @@ def about_dialog(parent: Gtk.Window | None) -> Gtk.AboutDialog:
     set_logo(dialog)
     content = dialog.get_content_area()
     support = Gtk.Button(label=_('Support Tileminal on Ko-fi'), halign=Gtk.Align.CENTER, margin_bottom=6)
+    # The highlighted button of the dialog, so it is not overlooked
+    support.get_style_context().add_class('suggested-action')
     support.connect('clicked', lambda _button: Gtk.show_uri_on_window(dialog, DONATION, Gtk.get_current_event_time()))
     details = system_details()
     # Only these: the content area also holds the dialog's own hidden pages, e.g. the empty Credits page

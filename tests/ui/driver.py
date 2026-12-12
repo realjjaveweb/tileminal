@@ -273,6 +273,19 @@ def about(app: Application) -> Iterator[Wait]:
         parent=dialog.get_transient_for() is window,
         credits=bool((page := find_named(dialog, 'credits_page')) and page.get_visible()),
     )
+    toggle = find_named(dialog, 'system-details-toggle')
+    assert isinstance(toggle, Gtk.Expander)
+    revealer = toggle.get_parent().get_child()
+    assert isinstance(revealer, Gtk.Revealer)
+    folded = revealer.get_reveal_child()
+    width = dialog.get_allocated_width()
+    toggle.set_expanded(True)
+    yield Wait('the system details to unfold', lambda: revealer.get_child_revealed())
+    report(
+        details_folded_at_first=not folded,
+        details_unfold=revealer.get_reveal_child(),
+        width_kept=dialog.get_allocated_width() == width,
+    )
     dialog.response(Gtk.ResponseType.DELETE_EVENT)
     yield Wait('the dialog to close', lambda: not dialogs() and app.about is None)
     logout(app)

@@ -9,19 +9,19 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: src/tileminal/about.py:59
+#: src/tileminal/about.py:61
 msgid "System details"
 msgstr ""
 
-#: src/tileminal/about.py:80
+#: src/tileminal/about.py:92
 msgid "Terminal with tabs, splits and a session that survives restarts"
 msgstr ""
 
-#: src/tileminal/about.py:82
+#: src/tileminal/about.py:94
 msgid "Website"
 msgstr ""
 
-#: src/tileminal/about.py:88
+#: src/tileminal/about.py:100
 msgid "Support Tileminal on Ko-fi"
 msgstr ""
 
