@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 - 2026-12-12
+
+- The snap built by CI downloads as a zip named after its version, e.g. `tileminal_1.4.1_amd64.zip`
+
 ## 1.4.0 - 2026-12-12
 
 - Run a command in a new terminal of the last used window: `tileminal -w DIR -- COMMAND`, also as an
