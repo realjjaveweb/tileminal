@@ -278,6 +278,14 @@ def test_right_click_goes_to_programs_that_use_the_mouse(run: Any) -> None:
     assert [labels[:3] for labels in result['program_shift']] == [menu]
 
 
+def test_dropped_files_are_pasted_as_quoted_paths(run: Any) -> None:
+    result = run('drop_files')
+    assert result['accepts'] == ['text/uri-list', 'text/plain']
+    # Pasted (so programs see a paste), the path quoted and followed by a space; dropped text as it is
+    # (the line shows twice: the terminal's echo, then what the program read)
+    assert result['received'][-1:] == ["^[[200~'/tmp/a b.png' ^[[201~^[[200~plain words^[[201~"]
+
+
 def test_about_shows_the_version_and_system(run: Any) -> None:
     result = run('about')
     assert result['menu'] == ['app.about', 'app.quit']

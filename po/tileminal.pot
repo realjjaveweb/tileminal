@@ -83,71 +83,71 @@ msgstr ""
 msgid "Nothing closed yet"
 msgstr ""
 
-#: src/tileminal/pane.py:57 src/tileminal/window.py:75 src/tileminal/window.py:206
+#: src/tileminal/pane.py:58 src/tileminal/window.py:75 src/tileminal/window.py:206
 msgid "Rename…"
 msgstr ""
 
-#: src/tileminal/pane.py:67 src/tileminal/pane.py:88
+#: src/tileminal/pane.py:68 src/tileminal/pane.py:89
 msgid "Maximize"
 msgstr ""
 
-#: src/tileminal/pane.py:477
+#: src/tileminal/pane.py:499
 msgid "_Paste"
 msgstr ""
 
-#: src/tileminal/pane.py:478
+#: src/tileminal/pane.py:500
 msgid "_Search…"
 msgstr ""
 
-#: src/tileminal/pane.py:480
+#: src/tileminal/pane.py:502
 msgid "Split _Right"
 msgstr ""
 
-#: src/tileminal/pane.py:481
+#: src/tileminal/pane.py:503
 msgid "Split _Down"
 msgstr ""
 
-#: src/tileminal/pane.py:483
+#: src/tileminal/pane.py:505
 msgid "Close _Pane"
 msgstr ""
 
-#: src/tileminal/pane.py:69
+#: src/tileminal/pane.py:70
 msgid "Close"
 msgstr ""
 
-#: src/tileminal/pane.py:71
+#: src/tileminal/pane.py:72
 msgid "Split Down"
 msgstr ""
 
-#: src/tileminal/pane.py:73
+#: src/tileminal/pane.py:74
 msgid "Split Right"
 msgstr ""
 
-#: src/tileminal/pane.py:75 src/tileminal/window.py:126
+#: src/tileminal/pane.py:76 src/tileminal/window.py:126
 msgid "Search (Ctrl+Shift+F)"
 msgstr ""
 
-#: src/tileminal/pane.py:88
+#: src/tileminal/pane.py:89
 msgid "Restore"
 msgstr ""
 
-#: src/tileminal/pane.py:468
+#: src/tileminal/pane.py:490
 msgid "_Open Link"
 msgstr ""
 
-#: src/tileminal/pane.py:469
+#: src/tileminal/pane.py:491
 msgid "Copy _Link"
 msgstr ""
 
-#: src/tileminal/pane.py:472
+#: src/tileminal/pane.py:494
 msgid "_Copy"
 msgstr ""
 
-#: src/tileminal/pane.py:476
+#: src/tileminal/pane.py:498
 msgid "To copy, select text, then right-click it"
 msgstr ""
 
-#: src/tileminal/pane.py:451
+#: src/tileminal/pane.py:473
 msgid "Cannot open {link}: {error}"
 msgstr ""
 

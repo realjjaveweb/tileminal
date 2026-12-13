@@ -228,6 +228,45 @@ def right_click_menu(app: Application) -> Iterator[Wait]:
     logout(app)
 
 
+class Dropped:
+    """Stands in for the selection data of a drop from another app."""
+
+    def __init__(self, uris: list[str] | None = None, text: str | None = None) -> None:
+        self.uris, self.text = uris, text
+
+    def get_uris(self) -> list[str] | None:
+        return self.uris
+
+    def get_text(self) -> str | None:
+        return self.text
+
+
+@scenario
+def drop_files(app: Application) -> Iterator[Wait]:
+    """Terminals accept files dropped from other apps, and paste their quoted paths."""
+    pane = panes(first(app))[0]
+    targets = pane.term.drag_dest_get_target_list()
+    accepts = [
+        kind for kind in ('text/uri-list', 'text/plain') if targets and targets.find(Gdk.Atom.intern(kind, False))[0]
+    ]
+    # The program turns on bracketed paste and shows what it receives, made visible by cat -v
+    pane.term.feed_child(b"printf '\\033[?2004h'; echo READ''Y; cat -v\n")
+
+    def text() -> str:
+        return str(pane.term.get_text_format(Vte.Format.TEXT))
+
+    yield Wait('the program to start', lambda: 'READY' in text())
+    pane.on_drag_data_received(pane.term, None, 0, 0, Dropped(uris=['file:///tmp/a%20b.png']), 0, 0)
+    pane.on_drag_data_received(pane.term, None, 0, 0, Dropped(text='plain words'), 0, 0)
+    pane.term.feed_child(b'\n')
+    yield Wait('the drops to reach the program', lambda: 'plain words' in text())
+    report(
+        accepts=accepts,
+        received=[line.strip() for line in text().splitlines() if 'b.png' in line and 'READY' not in line],
+    )
+    logout(app)
+
+
 def menu_actions(window: TerminalWindow) -> list[str]:
     """The actions of the main menu, in order."""
     button = next(each for each in window.header.get_children() if isinstance(each, Gtk.MenuButton))
