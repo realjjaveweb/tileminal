@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 - 2026-12-13
+
+- Website: a side menu (a Contents button on phones), feature cards, a section per feature with more
+  screenshots, and the settings and session tables from the README
+
 ## 1.4.1 - 2026-12-12
 
 - The snap built by CI downloads as a zip named after its version, e.g. `tileminal_1.4.1_amd64.zip`
