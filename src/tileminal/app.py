@@ -29,6 +29,9 @@ from tileminal.files import HOME
 from tileminal.i18n import _
 from tileminal.layout import build_tree
 from tileminal.pane import Pane
+from tileminal.quick_buttons import KEY as QUICK_BUTTONS
+from tileminal.quick_buttons import QuickButton, parse, to_config
+from tileminal.quickbar import QuickButtonsDialog
 from tileminal.session import (
     SESSION_FORMAT,
     SESSION_VERSION,
@@ -125,6 +128,7 @@ class Application(Gtk.Application):
             'clear-closed': self.clear_closed,
             'open-config': self.open_config,
             'reload-config': self.reload_config,
+            'quick-buttons': self.show_quick_buttons,
             'about': self.show_about,
             # The desktop's "Quit" for the app (e.g. on the dock icon) activates this action too
             'quit': self.quit_all,
@@ -389,6 +393,21 @@ class Application(Gtk.Application):
             Gio.AppInfo.launch_default_for_uri(GLib.filename_to_uri(str(self.config.path), None), None)
         except GLib.Error as e:
             logger.warning('cannot open %s: %s', self.config.path, e.message)
+
+    def show_quick_buttons(self) -> None:
+        window = self.get_active_window()
+        dialog = QuickButtonsDialog(window, parse(self.config[QUICK_BUTTONS]), self.save_quick_buttons)
+        dialog.present()
+
+    def save_quick_buttons(self, buttons: list[QuickButton]) -> str | None:
+        """Store the buttons in the config file and show them; the problem, when they cannot be stored."""
+        try:
+            self.config.save_value(QUICK_BUTTONS, to_config(buttons))
+        except (OSError, ValueError) as e:
+            logger.warning('cannot save the quick buttons: %s', e)
+            return _('Cannot save to {path}: {error}').format(path=self.config.path, error=e)
+        self.reload_config()
+        return None
 
     def reload_config(self) -> None:
         self.config = Config(self.config.path)

@@ -302,6 +302,24 @@ def test_closing_asks_first_only_when_a_program_runs(run: Any) -> None:
     assert result['agreed'] and result['busy_closed']
 
 
+def test_quick_buttons_show_in_every_terminal_and_send_their_text(run: Any) -> None:
+    result = run('quick_buttons')
+    assert result['in_menu']
+    # No buttons, no bar
+    assert result['hidden_at_first'] == [False, False]
+    # Saved in the dialog's order, the unfinished row left out, into the config file
+    assert result['dialog_closed']
+    assert result['stored'] == [
+        {'icon': '▶️', 'label': '', 'text': 'go on', 'enter': True},
+        {'icon': '🔍', 'label': 'Look', 'text': 'look', 'enter': False},
+    ]
+    assert result['bars'] == [['▶️', '🔍 Look'], ['▶️', '🔍 Look']]
+    assert result['shown'] == [True, True]
+    # Sent as a paste, then Enter: the program printed the line (after the terminal's echo of it)
+    assert result['received'][-1:] == ['^[[200~go on^[[201~']
+    assert len(result['received']) == 2
+
+
 def test_about_shows_the_version_and_system(run: Any) -> None:
     result = run('about')
     assert result['menu'] == ['app.about', 'app.quit']

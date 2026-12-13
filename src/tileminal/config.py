@@ -20,6 +20,7 @@ DEFAULTS: dict[str, Any] = {
     'session_history': 10,  # previous session versions kept next to the session file
     'closed_history': 20,  # closed panes, tabs and windows that can be reopened
     'pane_headers': 'splits',  # title row per pane: "splits" (only when split) or "always"
+    'quick_buttons': [],  # [{"icon", "label", "text", "enter"}]: buttons at the bottom of every terminal
 }
 
 _PALETTE = [
@@ -73,6 +74,20 @@ class Config:
             logger.warning('ignoring %s: %s', self.path, e)
             return
         self.values.update(loaded)
+
+    def save_value(self, key: str, value: Any) -> None:
+        """Store one setting in the file, keeping everything else in it as it is. Raises ``ValueError`` when
+        the file cannot be read as settings, so a broken file is never overwritten, and ``OSError``."""
+        stored: dict[str, Any] = dict(DEFAULTS)
+        if self.path.exists():
+            loaded = json.loads(self.path.read_text(encoding='utf-8'))
+            if not isinstance(loaded, dict):
+                raise ValueError('not a JSON object')
+            stored = loaded
+        stored[key] = value
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        replace_verified(self.path, json.dumps(stored, indent=2, ensure_ascii=False) + '\n')
+        self.values[key] = value
 
     def __getitem__(self, key: str) -> Any:
         return self.values.get(key, DEFAULTS.get(key))

@@ -63,6 +63,8 @@ The UI tests run in parallel and are isolated from each other and from your own 
 | `src/tileminal/dropping.py` | what dropping files on a terminal pastes |
 | `src/tileminal/running.py` | which program runs in a terminal, other than its shell |
 | `src/tileminal/confirm.py` | asking before closing terminals that still run a program |
+| `src/tileminal/quick_buttons.py` | the quick buttons as stored in the config |
+| `src/tileminal/quickbar.py` | the quick buttons bar of a terminal, and the dialog to set them up |
 | `src/tileminal/launch.py` | running a command from the command line before the shell |
 | `src/tileminal/search.py` | the search bar of a terminal |
 | `src/tileminal/pcre.py` | counting search matches with the terminal's own expression engine |

@@ -62,6 +62,9 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
 - **Closing asks first** when a program other than the shell still runs in the terminal, tab or window (or
   anywhere, for Quit All), and names it, e.g. "claude"; an idle shell closes right away.
 - **Save a tab** to a file, or open one as a new tab, from the menu - handy for layouts you set up often.
+- **Quick buttons** at the bottom of every terminal send prewritten text to it with one click, e.g. a prompt you
+  often give an agent session. Set them up with *Quick Buttons…* in the menu: an emoji (from the emoji picker)
+  or a label, the text, and whether to press Enter after it.
 - **About Tileminal** in the menu shows the version and build, and system details to copy into a bug report.
 
 ### Shortcuts
@@ -116,6 +119,7 @@ after editing.
 | `cursor_shape` | `"block"` | `"block"`, `"ibeam"` or `"underline"` |
 | `scrollback_lines` | `10000` | |
 | `pane_headers` | `"splits"` | title bars only on split terminals, or `"always"` |
+| `quick_buttons` | `[]` | `[{"icon", "label", "text", "enter"}]`, set up from the menu with *Quick Buttons…* |
 | `closed_history` | `20` | how many closed things to remember |
 | `session_history` | `10` | how many old session versions to keep |
 | `autosave_interval` | `5` | seconds |

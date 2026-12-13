@@ -24,6 +24,8 @@ CSS = """
     box-shadow: inset 0 0 0 1px #ff4d4d;
 }
 .tileminal-pane-header button { padding: 0 4px; min-height: 22px; min-width: 22px; }
+.tileminal-quick-bar { background-color: @theme_bg_color; padding: 1px 4px; }
+.tileminal-quick-bar button { padding: 0 6px; min-height: 22px; }
 .tileminal-pane-header label.title { font-size: 0.9em; opacity: 0.65; }
 .tileminal-pane.active .tileminal-pane-header label.title { font-weight: bold; opacity: 1; }
 button.tileminal-arrow { padding: 0 3px; min-width: 16px; min-height: 16px; }

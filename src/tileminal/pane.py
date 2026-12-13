@@ -15,6 +15,9 @@ from tileminal.geometry import Zone
 from tileminal.i18n import _
 from tileminal.launch import run_then_shell
 from tileminal.model import DEFAULT_PROFILE_ID, Node
+from tileminal.quick_buttons import KEY as QUICK_BUTTONS
+from tileminal.quick_buttons import QuickButton, parse, resolve
+from tileminal.quickbar import QuickBar
 from tileminal.running import foreground_program
 from tileminal.search import SearchBar
 from tileminal.snap import shell_command
@@ -199,6 +202,9 @@ class Pane(Gtk.Box):
         self.get_style_context().add_class('tileminal-pane')
 
         self.term = Vte.Terminal(hexpand=True, vexpand=True)
+        # Buttons of this terminal on top of the shared ones (see quick_buttons.resolve); none yet
+        self.quick_override: dict[str, Any] | None = None
+        self.quick_bar = QuickBar(self.send_quick)
         self.apply_config()
         self.term.set_mouse_autohide(True)
         self.term.set_allow_hyperlink(True)
@@ -221,6 +227,7 @@ class Pane(Gtk.Box):
         self.pack_start(self.header, False, False, 0)
         self.pack_start(self.search_bar, False, False, 0)
         self.pack_start(self.body, True, True, 0)
+        self.pack_start(self.quick_bar, False, False, 0)
 
         self.term.connect('child-exited', self.on_child_exited)
         if HAS_TERMPROPS:
@@ -264,6 +271,7 @@ class Pane(Gtk.Box):
         self.term.set_scrollback_lines(config.get_int('scrollback_lines'))
         self.term.set_cursor_shape(CURSOR_SHAPES.get(config['cursor_shape'], Vte.CursorShape.BLOCK))
         self.term.set_colors(*colors(config))
+        self.quick_bar.set_buttons(resolve(parse(config[QUICK_BUTTONS]), self.quick_override))
 
     def spawn(self, command: list[str] | None = None) -> None:
         """Start the user's shell; with a ``command``, the shell runs it first. The command is not saved
@@ -413,6 +421,19 @@ class Pane(Gtk.Box):
             self.term.paste_text(text)
         else:
             self.term.feed_child(text.encode())
+
+    def send_quick(self, button: QuickButton) -> None:
+        """Send a quick button's text, as a paste so programs take it as typed in; then Enter if it asks
+        for it, a moment later, so the program has taken the paste in as a whole."""
+        self.paste_text(button.text)
+        if button.enter:
+
+            def press_enter() -> bool:
+                self.term.feed_child(b'\r')
+                return GLib.SOURCE_REMOVE
+
+            GLib.timeout_add(50, press_enter)
+        self.term.grab_focus()
 
     # --- events
 
