@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 - 2026-12-13
+
+- Quick buttons: emoji buttons at the bottom of every terminal that send prewritten text, with or without
+  Enter; set up with Quick Buttons… in the menu or in the config file
+
 ## 1.4.4 - 2026-12-13
 
 - Closing a terminal, tab or window, or Quit All, asks first when a program other than the shell still runs,

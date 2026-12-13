@@ -24,6 +24,8 @@ from tileminal._gi import Gdk, GLib, Gtk, Vte  # noqa: E402
 from tileminal.app import Application  # noqa: E402
 from tileminal.layout import Split, build_tree  # noqa: E402
 from tileminal.pane import Pane  # noqa: E402
+from tileminal.quick_buttons import QuickButton  # noqa: E402
+from tileminal.quickbar import QuickButtonsDialog  # noqa: E402
 from tileminal.session_files import load_session_file  # noqa: E402
 from tileminal.window import TerminalWindow  # noqa: E402
 
@@ -267,6 +269,59 @@ def drop_files(app: Application) -> Iterator[Wait]:
     logout(app)
 
 
+def quick_dialog() -> QuickButtonsDialog | None:
+    return next((each for each in Gtk.Window.list_toplevels() if isinstance(each, QuickButtonsDialog)), None)
+
+
+@scenario
+def quick_button_drafts(app: Application) -> Iterator[Wait]:
+    """Edits are kept as a draft; Save shows only finished buttons and keeps the unfinished ones."""
+    window = first(app)
+    pane = panes(window)[0]
+    app.activate_action('quick-buttons', None)
+    dialog = quick_dialog()
+    assert dialog is not None
+    dialog.add_row(QuickButton(icon='▶️', text='go on', enter=True))
+    dialog.add_row(QuickButton(icon='🧪', text=''))  # only an emoji so far
+    dialog.response(Gtk.ResponseType.OK)
+    results: dict[str, Any] = {
+        'open_after_save': quick_dialog() is dialog,
+        'message': dialog.message.get_text(),
+        'marked': [row.text_frame.get_style_context().has_class('tileminal-missing') for row in dialog.row_list()],
+        'bar': [button.get_label() for button in pane.quick_bar.get_children()],
+    }
+    # Closing keeps the unfinished button for next time
+    dialog.response(Gtk.ResponseType.CLOSE)
+    app.activate_action('quick-buttons', None)
+    dialog = quick_dialog()
+    assert dialog is not None
+    results['reopened'] = [row.value().icon for row in dialog.row_list()]
+    results['can_discard'] = dialog.discard.get_sensitive()
+    # Finished and saved: the dialog closes and the draft is gone
+    dialog.row_list()[1].text.get_buffer().set_text('run the tests')
+    dialog.response(Gtk.ResponseType.OK)
+    results['closed_when_done'] = quick_dialog() is None
+    results['bar_done'] = [button.get_label() for button in pane.quick_bar.get_children()]
+    results['draft_left'] = app.quick_draft_path().exists()
+    # Edits closed without saving come back; Discard Changes goes back to what the terminals show
+    app.activate_action('quick-buttons', None)
+    dialog = quick_dialog()
+    assert dialog is not None
+    dialog.add_row(QuickButton(icon='🔍', text='look'))
+    dialog.response(Gtk.ResponseType.CLOSE)
+    app.activate_action('quick-buttons', None)
+    dialog = quick_dialog()
+    assert dialog is not None
+    results['unsaved_kept'] = [row.value().icon for row in dialog.row_list()]
+    dialog.discard_changes()
+    results['discarded'] = [row.value().icon for row in dialog.row_list()]
+    dialog.response(Gtk.ResponseType.CLOSE)
+    results['draft_after_discard'] = app.quick_draft_path().exists()
+    report(**results)
+    yield from ()
+    logout(app)
+
+
 def answer_question(response: Gtk.ResponseType) -> dict[str, Any] | None:
     """Answer the open question dialog, if any; what it asked."""
     dialogs = [
@@ -312,6 +367,42 @@ def confirm_close(app: Application) -> Iterator[Wait]:
     results['agreed'] = answer_question(accept) is not None
     results['busy_closed'] = busy not in panes(window)
     report(**results)
+    logout(app)
+
+
+@scenario
+def quick_buttons(app: Application) -> Iterator[Wait]:
+    """Quick buttons set up in their dialog show in every terminal and send their text."""
+    window = first(app)
+    window.split(panes(window)[0], Gtk.Orientation.HORIZONTAL)
+    pane = panes(window)[0]
+    hidden_at_first = [each.quick_bar.get_visible() for each in panes(window)]
+    app.activate_action('quick-buttons', None)
+    dialog = next(each for each in Gtk.Window.list_toplevels() if isinstance(each, QuickButtonsDialog))
+    dialog.add_row(QuickButton(icon='▶️', text='go on', enter=True))
+    dialog.add_row(QuickButton(icon='', text=''))  # left empty: not saved
+    dialog.add_row(QuickButton(icon='🔍', text='look', label='Look'))
+    dialog.move(dialog.row_list()[2], -1)
+    dialog.response(Gtk.ResponseType.OK)
+    report(
+        in_menu='app.quick-buttons' in menu_actions(window),
+        hidden_at_first=hidden_at_first,
+        dialog_closed=dialog not in Gtk.Window.list_toplevels(),
+        stored=json.loads(app.config.path.read_text())['quick_buttons'],
+        bars=[[button.get_label() for button in each.quick_bar.get_children()] for each in panes(window)],
+        shown=[each.quick_bar.get_visible() for each in panes(window)],
+    )
+    # The program turns on bracketed paste and shows what it receives, made visible by cat -v; it only
+    # prints a line once Enter is pressed
+    pane.term.feed_child(b"printf '\\033[?2004h'; echo READ''Y; cat -v\n")
+
+    def text() -> str:
+        return str(pane.term.get_text_format(Vte.Format.TEXT))
+
+    yield Wait('the program to start', lambda: 'READY' in text())
+    pane.quick_bar.get_children()[0].clicked()
+    yield Wait('the text and Enter to reach the program', lambda: text().count('go on') >= 2)
+    report(received=[line.strip() for line in text().splitlines() if 'go on' in line])
     logout(app)
 
 

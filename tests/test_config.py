@@ -60,3 +60,26 @@ def test_own_scheme_is_completed_from_the_default(path: Path) -> None:
     assert scheme['background'] == '#000000'
     assert scheme['foreground'] == COLOR_SCHEMES['dark']['foreground']
     assert scheme['palette'] == COLOR_SCHEMES['dark']['palette']
+
+
+def test_saving_a_value_keeps_the_rest_of_the_file(path: Path) -> None:
+    write(path, '{"font": "Monospace 14", "my_note": "kept"}')
+    config = Config(path)
+    config.save_value('quick_buttons', [{'icon': '🚀', 'label': '', 'text': 'go', 'enter': True}])
+    stored = json.loads(path.read_text())
+    assert stored == {
+        'font': 'Monospace 14',
+        'my_note': 'kept',
+        'quick_buttons': [{'icon': '🚀', 'label': '', 'text': 'go', 'enter': True}],
+    }
+    # Emoji stay readable in the file
+    assert '🚀' in path.read_text()
+    assert config['quick_buttons'][0]['text'] == 'go'
+
+
+def test_saving_never_overwrites_a_broken_file(path: Path) -> None:
+    write(path, '{"font": ')
+    config = Config(path)
+    with pytest.raises(ValueError):
+        config.save_value('quick_buttons', [])
+    assert path.read_text() == '{"font": '

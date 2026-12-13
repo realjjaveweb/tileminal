@@ -17,6 +17,7 @@
       <li>Every window, tab, split and working directory comes back after logging out, rebooting or a crash</li>
       <li>Recently closed panes, tabs and windows can be reopened, with a preview of their layout</li>
       <li>Search the screen and scrollback of any terminal, with match case, whole word and regular expressions</li>
+      <li>Quick buttons at the bottom of every terminal send prewritten text, e.g. a prompt to an agent session</li>
       <li>Tabs and panes show the terminal title or a name of your own</li>
       <li>Closing asks first when a program still runs in the terminal, tab or window</li>
       <li>Single tabs can be saved to and opened from session files</li>
@@ -40,6 +41,7 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.0" date="2026-12-13"/>
     <release version="1.4.4" date="2026-12-13"/>
     <release version="1.4.3" date="2026-12-13"/>
     <release version="1.4.2" date="2026-12-13"/>

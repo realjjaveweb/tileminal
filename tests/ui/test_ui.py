@@ -286,6 +286,26 @@ def test_dropped_files_are_pasted_as_quoted_paths(run: Any) -> None:
     assert result['received'][-1:] == ["^[[200~'/tmp/a b.png' ^[[201~^[[200~plain words^[[201~"]
 
 
+def test_quick_button_edits_are_kept_as_drafts(run: Any) -> None:
+    result = run('quick_button_drafts')
+    # Save with a button that only has an emoji: the finished one goes to the terminals, the other stays,
+    # marked, and the dialog says why
+    assert result['open_after_save']
+    assert 'stays a draft' in result['message']
+    assert result['marked'] == [False, True]
+    assert result['bar'] == ['▶️']
+    # It is still there after closing and opening again, and can be finished later
+    assert result['reopened'] == ['▶️', '🧪']
+    assert result['can_discard']
+    assert result['closed_when_done']
+    assert result['bar_done'] == ['▶️', '🧪']
+    assert not result['draft_left']
+    # Edits closed without saving come back; Discard Changes drops them
+    assert result['unsaved_kept'] == ['▶️', '🧪', '🔍']
+    assert result['discarded'] == ['▶️', '🧪']
+    assert not result['draft_after_discard']
+
+
 def test_closing_asks_first_only_when_a_program_runs(run: Any) -> None:
     result = run('confirm_close')
     # An idle shell closes right away
@@ -300,6 +320,24 @@ def test_closing_asks_first_only_when_a_program_runs(run: Any) -> None:
     # Cancel keeps everything; agreeing closes it
     assert result['still_open'] == [1, 2]
     assert result['agreed'] and result['busy_closed']
+
+
+def test_quick_buttons_show_in_every_terminal_and_send_their_text(run: Any) -> None:
+    result = run('quick_buttons')
+    assert result['in_menu']
+    # No buttons, no bar
+    assert result['hidden_at_first'] == [False, False]
+    # Saved in the dialog's order, the unfinished row left out, into the config file
+    assert result['dialog_closed']
+    assert result['stored'] == [
+        {'icon': '▶️', 'label': '', 'text': 'go on', 'enter': True},
+        {'icon': '🔍', 'label': 'Look', 'text': 'look', 'enter': False},
+    ]
+    assert result['bars'] == [['▶️', '🔍 Look'], ['▶️', '🔍 Look']]
+    assert result['shown'] == [True, True]
+    # Sent as a paste, then Enter: the program printed the line (after the terminal's echo of it)
+    assert result['received'][-1:] == ['^[[200~go on^[[201~']
+    assert len(result['received']) == 2
 
 
 def test_about_shows_the_version_and_system(run: Any) -> None:

@@ -137,6 +137,7 @@
     <li><a href="#session">Session restore</a></li>
     <li><a href="#search">Search</a></li>
     <li><a href="#run-command">Run a command</a></li>
+    <li><a href="#quick-buttons">Quick buttons</a></li>
     <li><a href="#mouse">Right-click and mouse</a></li>
     <li><a href="#shortcuts">Keyboard shortcuts</a></li>
     <li><a href="#settings">Settings</a></li>
@@ -186,6 +187,8 @@
       and regex options</span></a>
     <a href="#run-command"><strong>Run a command</strong><span><code>tileminal -- COMMAND</code> opens it as a new
       split in the window you are working in</span></a>
+    <a href="#quick-buttons"><strong>Quick buttons</strong><span>One click sends a prompt you use often to the
+      terminal, e.g. to an agent session</span></a>
     <a href="#mouse"><strong>Works with mouse programs</strong><span>Agent sessions, vim and others get the
       right-click, as in any terminal</span></a>
   </div>
@@ -296,6 +299,26 @@
   </figure>
 </section>
 
+<section id="quick-buttons">
+  <h2>Quick buttons</h2>
+  <p class="lead">The prompts and commands you type again and again, one click away in every terminal.</p>
+  <ul>
+    <li>A bar at the bottom of every terminal, once you have set up a button</li>
+    <li>Each button has an emoji, picked from the emoji picker, and an optional label</li>
+    <li>A click sends its text to that terminal, as if you pasted it, so agent sessions take it in as typed;
+      multi-line text works too</li>
+    <li>Choose per button whether it also presses Enter, to send right away, or leaves the text for you to
+      finish</li>
+    <li>Set them up with Quick Buttons&hellip; in the menu, or in the config file; edits are kept as a draft until
+      you save them to the terminals, so closing the dialog loses nothing</li>
+  </ul>
+  <figure>
+    <img src="screenshot-quick-buttons.png" width="1056" height="779" loading="lazy"
+         alt="Quick buttons Continue, Run tests, Review and a notepad emoji at the bottom of each terminal">
+    <figcaption>The same quick buttons at the bottom of every terminal</figcaption>
+  </figure>
+</section>
+
 <section id="mouse">
   <h2>Right-click and programs that use the mouse</h2>
   <p class="lead">Works the way you are used to from other terminals.</p>
@@ -348,6 +371,7 @@
     <tr><td><code>cursor_shape</code></td><td><code>"block"</code></td><td><code>"block"</code>, <code>"ibeam"</code> or <code>"underline"</code></td></tr>
     <tr><td><code>scrollback_lines</code></td><td><code>10000</code></td><td></td></tr>
     <tr><td><code>pane_headers</code></td><td><code>"splits"</code></td><td>title bars only on split terminals, or <code>"always"</code></td></tr>
+    <tr><td><code>quick_buttons</code></td><td><code>[]</code></td><td><code>[{"icon", "label", "text", "enter"}]</code>, set up from the menu with <em>Quick Buttons&hellip;</em></td></tr>
     <tr><td><code>closed_history</code></td><td><code>20</code></td><td>how many closed things to remember</td></tr>
     <tr><td><code>session_history</code></td><td><code>10</code></td><td>how many old session versions to keep</td></tr>
     <tr><td><code>autosave_interval</code></td><td><code>5</code></td><td>seconds</td></tr>
