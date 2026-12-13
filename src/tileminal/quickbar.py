@@ -47,7 +47,6 @@ class ButtonRow(Gtk.Box):
         box = self
         # The entry's own emoji button opens GTK's emoji chooser, so no icon files are needed
         self.icon = Gtk.Entry(text=button.icon, width_chars=6, xalign=0.5, show_emoji_icon=True, name='quick-icon')
-        self.icon.set_placeholder_text('🙂')
         self.icon.set_tooltip_text(_('Emoji'))
         self.label = Gtk.Entry(text=button.label, width_chars=15, name='quick-label')
         self.label.set_placeholder_text(_('Label (optional)'))
@@ -95,9 +94,9 @@ class ButtonRow(Gtk.Box):
         for widget, missing in ((self.text_frame, needs_text), (self.icon, needs_face), (self.label, needs_face)):
             context = widget.get_style_context()
             if missing:
-                context.add_class('error')
+                context.add_class('tileminal-missing')
             else:
-                context.remove_class('error')
+                context.remove_class('tileminal-missing')
 
     def value(self) -> QuickButton:
         buffer = self.text.get_buffer()
@@ -129,7 +128,8 @@ class QuickButtonsDialog(Gtk.Dialog):
         self.on_draft = on_draft
         self.draft_timer = 0
         self.set_default_size(760, 420)
-        self.add_button(_('_Close'), Gtk.ResponseType.CLOSE)
+        # A cancel response puts it at the start of the header, away from Save
+        self.add_button(_('_Close'), Gtk.ResponseType.CANCEL)
         save = self.add_button(_('_Save'), Gtk.ResponseType.OK)
         save.set_tooltip_text(_('Show the finished buttons in the terminals'))
         save.get_style_context().add_class('suggested-action')

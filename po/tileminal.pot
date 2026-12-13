@@ -173,19 +173,19 @@ msgstr ""
 msgid "Cannot open {link}: {error}"
 msgstr ""
 
-#: src/tileminal/quickbar.py:51
+#: src/tileminal/quickbar.py:50
 msgid "Emoji"
 msgstr ""
 
-#: src/tileminal/quickbar.py:53
+#: src/tileminal/quickbar.py:52
 msgid "Label (optional)"
 msgstr ""
 
-#: src/tileminal/quickbar.py:64
+#: src/tileminal/quickbar.py:63
 msgid "The text the button sends to the terminal"
 msgstr ""
 
-#: src/tileminal/quickbar.py:70
+#: src/tileminal/quickbar.py:69
 msgid "Send it right away, as if Enter was pressed after the text"
 msgstr ""
 
@@ -211,23 +211,23 @@ msgid_plural "Saved. The buttons marked in red stay drafts here until they have 
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tileminal/quickbar.py:69
+#: src/tileminal/quickbar.py:68
 msgid "Press Enter"
 msgstr ""
 
-#: src/tileminal/quickbar.py:75
+#: src/tileminal/quickbar.py:74
 msgid "Move up"
 msgstr ""
 
-#: src/tileminal/quickbar.py:75
+#: src/tileminal/quickbar.py:74
 msgid "Move down"
 msgstr ""
 
-#: src/tileminal/quickbar.py:75
+#: src/tileminal/quickbar.py:74
 msgid "Remove"
 msgstr ""
 
-#: src/tileminal/quickbar.py:126
+#: src/tileminal/quickbar.py:125
 msgid "Quick Buttons"
 msgstr ""
 

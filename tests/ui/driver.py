@@ -287,7 +287,7 @@ def quick_button_drafts(app: Application) -> Iterator[Wait]:
     results: dict[str, Any] = {
         'open_after_save': quick_dialog() is dialog,
         'message': dialog.message.get_text(),
-        'marked': [row.text_frame.get_style_context().has_class('error') for row in dialog.row_list()],
+        'marked': [row.text_frame.get_style_context().has_class('tileminal-missing') for row in dialog.row_list()],
         'bar': [button.get_label() for button in pane.quick_bar.get_children()],
     }
     # Closing keeps the unfinished button for next time
