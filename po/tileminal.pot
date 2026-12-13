@@ -25,39 +25,39 @@ msgstr ""
 msgid "Support Tileminal on Ko-fi ☕"
 msgstr ""
 
-#: src/tileminal/app.py:72
+#: src/tileminal/app.py:74
 msgid "Start without restoring the last session"
 msgstr ""
 
-#: src/tileminal/app.py:79
+#: src/tileminal/app.py:81
 msgid "Open a new window in this directory"
 msgstr ""
 
-#: src/tileminal/app.py:87
+#: src/tileminal/app.py:89
 msgid "Open a session file as a tab (repeatable)"
 msgstr ""
 
-#: src/tileminal/app.py:98
+#: src/tileminal/app.py:100
 msgid "[-- COMMAND [ARGUMENTS…]]"
 msgstr ""
 
-#: src/tileminal/app.py:101
+#: src/tileminal/app.py:103
 msgid "A COMMAND runs in a new terminal in the working directory, split off the last used window; its shell stays open when it ends."
 msgstr ""
 
-#: src/tileminal/app.py:327
+#: src/tileminal/app.py:329
 msgid "Quit Tileminal?"
 msgstr ""
 
-#: src/tileminal/app.py:327
+#: src/tileminal/app.py:329
 msgid "_Quit All"
 msgstr ""
 
-#: src/tileminal/app.py:408
+#: src/tileminal/app.py:425
 msgid "Cannot save to {path}: {error}"
 msgstr ""
 
-#: src/tileminal/confirm.py:27 src/tileminal/quickbar.py:98 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
+#: src/tileminal/confirm.py:27 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
 msgid "_Cancel"
 msgstr ""
 
@@ -173,56 +173,78 @@ msgstr ""
 msgid "Cannot open {link}: {error}"
 msgstr ""
 
-#: src/tileminal/quickbar.py:49
+#: src/tileminal/quickbar.py:51
 msgid "Emoji"
 msgstr ""
 
-#: src/tileminal/quickbar.py:51
+#: src/tileminal/quickbar.py:53
 msgid "Label (optional)"
 msgstr ""
 
-#: src/tileminal/quickbar.py:62
+#: src/tileminal/quickbar.py:64
 msgid "The text the button sends to the terminal"
 msgstr ""
 
-#: src/tileminal/quickbar.py:67
+#: src/tileminal/quickbar.py:70
 msgid "Send it right away, as if Enter was pressed after the text"
 msgstr ""
 
-#: src/tileminal/quickbar.py:99 src/tileminal/session_files.py:52
+#: src/tileminal/quickbar.py:132
+msgid "_Close"
+msgstr ""
+
+#: src/tileminal/quickbar.py:133 src/tileminal/session_files.py:52
 msgid "_Save"
 msgstr ""
 
-#: src/tileminal/quickbar.py:66
+#: src/tileminal/quickbar.py:134
+msgid "Show the finished buttons in the terminals"
+msgstr ""
+
+#: src/tileminal/quickbar.py:164
+msgid "Go back to the buttons the terminals show"
+msgstr ""
+
+#: src/tileminal/quickbar.py:262
+msgid "Saved. The button marked in red stays a draft here until it has an emoji or a label, and its text."
+msgid_plural "Saved. The buttons marked in red stay drafts here until they have an emoji or a label, and their text."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/tileminal/quickbar.py:69
 msgid "Press Enter"
 msgstr ""
 
-#: src/tileminal/quickbar.py:72
+#: src/tileminal/quickbar.py:75
 msgid "Move up"
 msgstr ""
 
-#: src/tileminal/quickbar.py:72
+#: src/tileminal/quickbar.py:75
 msgid "Move down"
 msgstr ""
 
-#: src/tileminal/quickbar.py:72
+#: src/tileminal/quickbar.py:75
 msgid "Remove"
 msgstr ""
 
-#: src/tileminal/quickbar.py:95
+#: src/tileminal/quickbar.py:126
 msgid "Quick Buttons"
 msgstr ""
 
-#: src/tileminal/quickbar.py:107
-msgid "Buttons at the bottom of every terminal that send prewritten text to it, e.g. a prompt to an agent session. Each needs an emoji or a label, and the text to send."
+#: src/tileminal/quickbar.py:142
+msgid "Buttons at the bottom of every terminal that send prewritten text to it, e.g. a prompt to an agent session. Each needs an emoji or a label, and the text to send. Your edits are kept until you save them to the terminals."
 msgstr ""
 
-#: src/tileminal/quickbar.py:117
+#: src/tileminal/quickbar.py:153
 msgid "No buttons yet"
 msgstr ""
 
-#: src/tileminal/quickbar.py:125
+#: src/tileminal/quickbar.py:161
 msgid "_Add Button"
+msgstr ""
+
+#: src/tileminal/quickbar.py:163
+msgid "_Discard Changes"
 msgstr ""
 
 #: src/tileminal/search.py:61

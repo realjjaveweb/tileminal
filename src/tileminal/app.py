@@ -18,6 +18,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from importlib import resources
+from pathlib import Path
 from typing import Any
 
 from tileminal import APP_ID, APP_NAME
@@ -25,12 +26,13 @@ from tileminal._gi import Gio, GLib, GLibUnix, Gtk
 from tileminal.about import about_dialog
 from tileminal.config import Config
 from tileminal.confirm import confirm_close
-from tileminal.files import HOME
+from tileminal.files import HOME, state_dir
 from tileminal.i18n import _
 from tileminal.layout import build_tree
 from tileminal.pane import Pane
+from tileminal.quick_buttons import DRAFT_FILE
 from tileminal.quick_buttons import KEY as QUICK_BUTTONS
-from tileminal.quick_buttons import QuickButton, parse, to_config
+from tileminal.quick_buttons import QuickButton, load_draft, parse, save_draft, to_config
 from tileminal.quickbar import QuickButtonsDialog
 from tileminal.session import (
     SESSION_FORMAT,
@@ -395,9 +397,24 @@ class Application(Gtk.Application):
             logger.warning('cannot open %s: %s', self.config.path, e.message)
 
     def show_quick_buttons(self) -> None:
-        window = self.get_active_window()
-        dialog = QuickButtonsDialog(window, parse(self.config[QUICK_BUTTONS]), self.save_quick_buttons)
+        published = parse(self.config[QUICK_BUTTONS])
+        dialog = QuickButtonsDialog(
+            self.get_active_window(),
+            published,
+            load_draft(self.quick_draft_path(), published),
+            self.save_quick_buttons,
+            self.save_quick_draft,
+        )
         dialog.present()
+
+    def quick_draft_path(self) -> Path:
+        return state_dir() / DRAFT_FILE
+
+    def save_quick_draft(self, rows: list[QuickButton]) -> None:
+        try:
+            save_draft(self.quick_draft_path(), rows, parse(self.config[QUICK_BUTTONS]))
+        except OSError as e:
+            logger.warning('cannot keep the quick buttons draft: %s', e)
 
     def save_quick_buttons(self, buttons: list[QuickButton]) -> str | None:
         """Store the buttons in the config file and show them; the problem, when they cannot be stored."""

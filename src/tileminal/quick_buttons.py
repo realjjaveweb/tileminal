@@ -6,9 +6,13 @@ terminal can later extend or replace these defaults without changing the format.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
+
+from tileminal.files import replace_verified
 
 KEY = 'quick_buttons'
 
@@ -59,3 +63,59 @@ def resolve(defaults: list[QuickButton], override: Mapping[str, Any] | None = No
         return list(defaults)
     own = parse(override.get('buttons'))
     return own if override.get('mode') == 'replace' else list(defaults) + own
+
+
+# --- drafts: what the setup dialog holds, kept even when it is not saved yet
+
+DRAFT_FILE = 'quick-buttons-draft.json'
+
+
+def is_blank(button: QuickButton) -> bool:
+    return not (button.icon or button.label or button.text)
+
+
+def is_ready(button: QuickButton) -> bool:
+    """Ready to be shown: something to show (an emoji or a label) and something to send."""
+    return bool(button.text) and bool(button.icon or button.label)
+
+
+def parse_draft(value: Any) -> list[QuickButton]:
+    """Buttons of a draft, unfinished ones included; only completely empty ones are left out."""
+    if not isinstance(value, list):
+        return []
+    buttons = []
+    for item in value:
+        if not isinstance(item, Mapping):
+            continue
+        fields = {name: item.get(name) for name in ('icon', 'label', 'text')}
+        icon, label, text = (field if isinstance(field, str) else '' for field in fields.values())
+        button = QuickButton(icon=icon.strip(), text=text, label=label.strip(), enter=item.get('enter') is True)
+        if not is_blank(button):
+            buttons.append(button)
+    return buttons
+
+
+def load_draft(path: Path, published: list[QuickButton]) -> list[QuickButton] | None:
+    """The draft, or None when there is none. A draft started from other buttons than the ones shown now
+    (e.g. the config file was edited since) is outdated: it is removed, so the newer buttons win."""
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        data = None
+    if not isinstance(data, dict) or data.get('base') != to_config(published):
+        path.unlink(missing_ok=True)
+        return None
+    return parse_draft(data.get('buttons'))
+
+
+def save_draft(path: Path, rows: list[QuickButton], published: list[QuickButton]) -> None:
+    """Keep the dialog's rows as a draft; when they are just what is shown already, there is no draft."""
+    rows = [row for row in rows if not is_blank(row)]
+    if rows == published:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = {'base': to_config(published), 'buttons': to_config(rows)}
+    replace_verified(path, json.dumps(data, indent=2, ensure_ascii=False) + '\n')

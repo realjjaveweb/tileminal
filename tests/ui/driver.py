@@ -269,6 +269,59 @@ def drop_files(app: Application) -> Iterator[Wait]:
     logout(app)
 
 
+def quick_dialog() -> QuickButtonsDialog | None:
+    return next((each for each in Gtk.Window.list_toplevels() if isinstance(each, QuickButtonsDialog)), None)
+
+
+@scenario
+def quick_button_drafts(app: Application) -> Iterator[Wait]:
+    """Edits are kept as a draft; Save shows only finished buttons and keeps the unfinished ones."""
+    window = first(app)
+    pane = panes(window)[0]
+    app.activate_action('quick-buttons', None)
+    dialog = quick_dialog()
+    assert dialog is not None
+    dialog.add_row(QuickButton(icon='▶️', text='go on', enter=True))
+    dialog.add_row(QuickButton(icon='🧪', text=''))  # only an emoji so far
+    dialog.response(Gtk.ResponseType.OK)
+    results: dict[str, Any] = {
+        'open_after_save': quick_dialog() is dialog,
+        'message': dialog.message.get_text(),
+        'marked': [row.text_frame.get_style_context().has_class('error') for row in dialog.row_list()],
+        'bar': [button.get_label() for button in pane.quick_bar.get_children()],
+    }
+    # Closing keeps the unfinished button for next time
+    dialog.response(Gtk.ResponseType.CLOSE)
+    app.activate_action('quick-buttons', None)
+    dialog = quick_dialog()
+    assert dialog is not None
+    results['reopened'] = [row.value().icon for row in dialog.row_list()]
+    results['can_discard'] = dialog.discard.get_sensitive()
+    # Finished and saved: the dialog closes and the draft is gone
+    dialog.row_list()[1].text.get_buffer().set_text('run the tests')
+    dialog.response(Gtk.ResponseType.OK)
+    results['closed_when_done'] = quick_dialog() is None
+    results['bar_done'] = [button.get_label() for button in pane.quick_bar.get_children()]
+    results['draft_left'] = app.quick_draft_path().exists()
+    # Edits closed without saving come back; Discard Changes goes back to what the terminals show
+    app.activate_action('quick-buttons', None)
+    dialog = quick_dialog()
+    assert dialog is not None
+    dialog.add_row(QuickButton(icon='🔍', text='look'))
+    dialog.response(Gtk.ResponseType.CLOSE)
+    app.activate_action('quick-buttons', None)
+    dialog = quick_dialog()
+    assert dialog is not None
+    results['unsaved_kept'] = [row.value().icon for row in dialog.row_list()]
+    dialog.discard_changes()
+    results['discarded'] = [row.value().icon for row in dialog.row_list()]
+    dialog.response(Gtk.ResponseType.CLOSE)
+    results['draft_after_discard'] = app.quick_draft_path().exists()
+    report(**results)
+    yield from ()
+    logout(app)
+
+
 def answer_question(response: Gtk.ResponseType) -> dict[str, Any] | None:
     """Answer the open question dialog, if any; what it asked."""
     dialogs = [
