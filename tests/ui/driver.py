@@ -314,6 +314,7 @@ def confirm_close(app: Application) -> Iterator[Wait]:
     results['agreed'] = answer_question(accept) is not None
     results['busy_closed'] = busy not in panes(window)
     report(**results)
+    logout(app)
 
 
 @scenario

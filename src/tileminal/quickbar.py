@@ -37,12 +37,12 @@ class QuickBar(Gtk.Box):
         self.set_visible(bool(self.buttons))
 
 
-class ButtonRow(Gtk.ListBoxRow):
+class ButtonRow(Gtk.Box):
     """One button in the setup dialog: emoji, label, text and whether to press Enter."""
 
     def __init__(self, button: QuickButton, on_move: Callable[[ButtonRow, int], object]) -> None:
-        super().__init__(activatable=False, selectable=False)
-        box = Gtk.Box(spacing=6, margin=6)
+        super().__init__(spacing=6, margin=6)
+        box = self
         # The entry's own emoji button opens GTK's emoji chooser, so no icon files are needed
         self.icon = Gtk.Entry(text=button.icon, width_chars=6, xalign=0.5, show_emoji_icon=True, name='quick-icon')
         self.icon.set_placeholder_text('🙂')
@@ -74,7 +74,6 @@ class ButtonRow(Gtk.ListBoxRow):
             action.set_tooltip_text(tooltip)
             action.connect('clicked', lambda _button, step=step: on_move(self, step))
             box.pack_start(action, False, False, 0)
-        self.add(box)
 
     def value(self) -> QuickButton:
         buffer = self.text.get_buffer()
@@ -113,11 +112,16 @@ class QuickButtonsDialog(Gtk.Dialog):
             xalign=0,
             max_width_chars=90,
         )
-        self.rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        self.rows.set_placeholder(Gtk.Label(label=_('No buttons yet'), margin=24))
+        # A plain box, not a list: a list takes the focus for its row when clicked, away from the text boxes
+        self.rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.empty = Gtk.Label(label=_('No buttons yet'), margin=24, no_show_all=True)
+        self.empty.get_style_context().add_class('dim-label')
+        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        lines.pack_start(self.empty, False, False, 0)
+        lines.pack_start(self.rows, False, False, 0)
         scroller = Gtk.ScrolledWindow(vexpand=True, shadow_type=Gtk.ShadowType.IN)
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroller.add(self.rows)
+        scroller.add(lines)
         add = Gtk.Button(label=_('_Add Button'), use_underline=True, halign=Gtk.Align.START, name='quick-add')
         add.connect('clicked', lambda _button: self.add_row(QuickButton(icon='', text=''), focus=True))
         self.error = Gtk.Label(xalign=0, wrap=True, no_show_all=True)
@@ -127,6 +131,7 @@ class QuickButtonsDialog(Gtk.Dialog):
         for button in buttons:
             self.add_row(button)
         content.show_all()
+        self.update_empty()
         self.connect('response', self.on_response)
 
     def row_list(self) -> list[ButtonRow]:
@@ -134,19 +139,23 @@ class QuickButtonsDialog(Gtk.Dialog):
 
     def add_row(self, button: QuickButton, focus: bool = False) -> None:
         row = ButtonRow(button, self.move)
-        self.rows.add(row)
+        self.rows.pack_start(row, False, False, 0)
         row.show_all()
+        self.update_empty()
         if focus:
             row.icon.grab_focus()
 
     def move(self, row: ButtonRow, step: int) -> None:
         if step == 0:
             row.destroy()
+            self.update_empty()
             return
-        index = row.get_index() + step
+        index = self.row_list().index(row) + step
         if 0 <= index < len(self.row_list()):
-            self.rows.remove(row)
-            self.rows.insert(row, index)
+            self.rows.reorder_child(row, index)
+
+    def update_empty(self) -> None:
+        self.empty.set_visible(not self.row_list())
 
     def buttons(self) -> list[QuickButton]:
         """The usable buttons, in order; rows still missing their text, or both emoji and label, are left out."""

@@ -57,7 +57,7 @@ msgstr ""
 msgid "Cannot save to {path}: {error}"
 msgstr ""
 
-#: src/tileminal/confirm.py:27 src/tileminal/quickbar.py:99 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
+#: src/tileminal/confirm.py:27 src/tileminal/quickbar.py:98 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
 msgid "_Cancel"
 msgstr ""
 
@@ -189,7 +189,7 @@ msgstr ""
 msgid "Send it right away, as if Enter was pressed after the text"
 msgstr ""
 
-#: src/tileminal/quickbar.py:100 src/tileminal/session_files.py:52
+#: src/tileminal/quickbar.py:99 src/tileminal/session_files.py:52
 msgid "_Save"
 msgstr ""
 
@@ -209,20 +209,20 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: src/tileminal/quickbar.py:96
+#: src/tileminal/quickbar.py:95
 msgid "Quick Buttons"
 msgstr ""
 
-#: src/tileminal/quickbar.py:108
+#: src/tileminal/quickbar.py:107
 msgid "Buttons at the bottom of every terminal that send prewritten text to it, e.g. a prompt to an agent session. Each needs an emoji or a label, and the text to send."
-msgstr ""
-
-#: src/tileminal/quickbar.py:121
-msgid "_Add Button"
 msgstr ""
 
 #: src/tileminal/quickbar.py:117
 msgid "No buttons yet"
+msgstr ""
+
+#: src/tileminal/quickbar.py:125
+msgid "_Add Button"
 msgstr ""
 
 #: src/tileminal/search.py:61
