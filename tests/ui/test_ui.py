@@ -286,6 +286,22 @@ def test_dropped_files_are_pasted_as_quoted_paths(run: Any) -> None:
     assert result['received'][-1:] == ["^[[200~'/tmp/a b.png' ^[[201~^[[200~plain words^[[201~"]
 
 
+def test_closing_asks_first_only_when_a_program_runs(run: Any) -> None:
+    result = run('confirm_close')
+    # An idle shell closes right away
+    assert result['idle_program'] is None
+    assert result['idle_asked'] is None and result['idle_closed']
+    # With a program running, closing its terminal, tab or window, or quitting, asks first and names it
+    detail = 'Still running: sleep. Closing stops it.'
+    assert result['pane_asked'] == {'text': 'Close this terminal?', 'detail': detail}
+    assert result['tab_asked'] == {'text': 'Close this tab?', 'detail': detail}
+    assert result['window_asked'] == {'text': 'Close this window?', 'detail': detail}
+    assert result['quit_asked'] == {'text': 'Quit Tileminal?', 'detail': detail}
+    # Cancel keeps everything; agreeing closes it
+    assert result['still_open'] == [1, 2]
+    assert result['agreed'] and result['busy_closed']
+
+
 def test_about_shows_the_version_and_system(run: Any) -> None:
     result = run('about')
     assert result['menu'] == ['app.about', 'app.quit']

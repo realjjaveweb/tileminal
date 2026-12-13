@@ -24,6 +24,7 @@ from tileminal import APP_ID, APP_NAME
 from tileminal._gi import Gio, GLib, GLibUnix, Gtk
 from tileminal.about import about_dialog
 from tileminal.config import Config
+from tileminal.confirm import confirm_close
 from tileminal.files import HOME
 from tileminal.i18n import _
 from tileminal.layout import build_tree
@@ -313,7 +314,15 @@ class Application(Gtk.Application):
             self.schedule_save()
 
     def quit_all(self) -> None:
-        """Quit with every window, tab and split kept for the next start."""
+        """Quit with every window, tab and split kept for the next start; asks first when programs still
+        run, as they are stopped even though their terminals come back."""
+        windows = self.windows()
+        programs = [program for window in windows for program in window.running_programs()]
+        active = self.get_active_window()
+        parent = active if isinstance(active, TerminalWindow) else (windows[-1] if windows else None)
+        confirm_close(parent, _('Quit Tileminal?'), programs, _('_Quit All'), self.quit_now)
+
+    def quit_now(self) -> None:
         self.save_now(force=True)
         self.freeze()
         self.quit()

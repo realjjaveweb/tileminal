@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from tileminal import APP_NAME
 from tileminal._gi import Gdk, Gio, GLib, Gtk, Pango
+from tileminal.confirm import confirm_close
 from tileminal.dragging import PaneMover, widget_rect
 from tileminal.files import HOME
 from tileminal.geometry import Direction, nearest
@@ -41,6 +42,8 @@ class TerminalWindow(Gtk.ApplicationWindow):
         self.normal_size = DEFAULT_SIZE
         # Set once the window is on its way out, so it is no longer part of the saved session
         self.closing = False
+        # Set once the user agreed to stop the programs running in it, so closing does not ask again
+        self.close_confirmed = False
 
         self.header = Gtk.HeaderBar(show_close_button=True)
         self.set_titlebar(self.header)
@@ -134,7 +137,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
             'show-closed': lambda: HistoryPopover(self.app, self.history_button).popup(),
             'split-right': lambda: self.split(self.active_pane(), HORIZONTAL),
             'split-down': lambda: self.split(self.active_pane(), VERTICAL),
-            'close-pane': lambda: self.close_pane(self.active_pane()),
+            'close-pane': lambda: self.request_close_pane(self.active_pane()),
             'open-session-file': lambda: open_session_file(self),
             'save-session-file': lambda: save_session_file(self),
             'search': self.search,
@@ -211,7 +214,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
         title.pack_start(tab.arrow, False, False, 0)
         box = Gtk.Box(spacing=2)
         box.set_center_widget(title)
-        close = icon_button('tileminal-close-symbolic', _('Close Tab'), lambda: self.close_tab(tab))
+        close = icon_button('tileminal-close-symbolic', _('Close Tab'), lambda: self.request_close_tab(tab))
         box.pack_end(close, False, False, 0)
 
         events = Gtk.EventBox(visible_window=False)
@@ -226,7 +229,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
             self.rename_tab(tab)
             return True
         if event.type == Gdk.EventType.BUTTON_PRESS and event.button == 2:
-            self.close_tab(tab)
+            self.request_close_tab(tab)
             return True
         return False
 
@@ -244,6 +247,23 @@ class TerminalWindow(Gtk.ApplicationWindow):
         pane = tab.focused_pane()
         placeholder = pane.title() if pane else ''
         rename_popover(anchor, tab.custom_name(), placeholder, accept, lambda: GLib.idle_add(self.focus_active))
+
+    def running_programs(self, panes: list[Pane] | None = None) -> list[str]:
+        """The programs running in ``panes`` (all of the window by default), other than their shells."""
+        found = (pane.running_program() for pane in (panes if panes is not None else self.panes()))
+        return [program for program in found if program]
+
+    def panes(self) -> list[Pane]:
+        return [pane for tab in self.tabs() for pane in tab.panes()]
+
+    def request_close_tab(self, tab: Tab) -> None:
+        """Close a tab for the user: asks first when a program still runs in it."""
+
+        def close() -> None:
+            if self.notebook.page_num(tab) >= 0:
+                self.close_tab(tab)
+
+        confirm_close(self, _('Close this tab?'), self.running_programs(tab.panes()), _('_Close Tab'), close)
 
     def close_tab(self, tab: Tab, remember: bool = True) -> None:
         index = self.notebook.page_num(tab)
@@ -299,6 +319,17 @@ class TerminalWindow(Gtk.ApplicationWindow):
         tab.active_pane = focused
         self.update_indicators()
         self.app.schedule_save()
+
+    def request_close_pane(self, pane: Pane | None) -> None:
+        """Close a terminal for the user: asks first when a program still runs in it."""
+        if pane is None:
+            return
+
+        def close() -> None:
+            if pane.window is self and not pane.closing:
+                self.close_pane(pane)
+
+        confirm_close(self, _('Close this terminal?'), self.running_programs([pane]), _('_Close Terminal'), close)
 
     def close_pane(self, pane: Pane | None) -> None:
         """Close one pane; its neighbour takes its place. The last pane of a tab closes the tab."""
@@ -458,7 +489,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
         shortcuts: dict[str, Callable[[], object]] = {
             'e': lambda: self.split(pane, HORIZONTAL),
             'o': lambda: self.split(pane, VERTICAL),
-            'w': lambda: self.close_pane(pane),
+            'w': lambda: self.request_close_pane(pane),
             't': lambda: self.add_tab(cwd=self.current_cwd()),
             'n': lambda: self.app.new_window(cwd=self.current_cwd()),
             'q': self.close,
@@ -483,6 +514,15 @@ class TerminalWindow(Gtk.ApplicationWindow):
         return False
 
     def on_delete(self, *_args: object) -> bool:
+        programs = [] if self.close_confirmed or self.app.frozen else self.running_programs()
+        if programs:
+
+            def close() -> None:
+                self.close_confirmed = True
+                self.close()
+
+            confirm_close(self, _('Close this window?'), programs, _('_Close Window'), close)
+            return True
         self.app.window_closing(self)
         return False
 
