@@ -15,6 +15,7 @@ from tileminal.geometry import Zone
 from tileminal.i18n import _
 from tileminal.launch import run_then_shell
 from tileminal.model import DEFAULT_PROFILE_ID, Node
+from tileminal.running import foreground_program
 from tileminal.search import SearchBar
 from tileminal.snap import shell_command
 from tileminal.style import CURSOR_SHAPES, colors, font
@@ -355,7 +356,14 @@ class Pane(Gtk.Box):
 
     def close(self) -> None:
         if self.window is not None:
-            self.window.close_pane(self)
+            self.window.request_close_pane(self)
+
+    def running_program(self) -> str | None:
+        """The program running in this terminal other than its shell, e.g. "claude"; None when idle."""
+        pty = self.term.get_pty()
+        if pty is None or self.child_pid is None:
+            return None
+        return foreground_program(pty.get_fd(), self.child_pid)
 
     def toggle_maximize(self) -> None:
         if self.window is not None:

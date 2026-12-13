@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4 - 2026-12-13
+
+- Closing a terminal, tab or window, or Quit All, asks first when a program other than the shell still runs,
+  and names it; an idle shell closes right away
+
 ## 1.4.3 - 2026-12-13
 
 - Files dropped on a terminal, e.g. from the file manager, paste their quoted paths, as in other terminals

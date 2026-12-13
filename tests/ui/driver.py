@@ -267,6 +267,54 @@ def drop_files(app: Application) -> Iterator[Wait]:
     logout(app)
 
 
+def answer_question(response: Gtk.ResponseType) -> dict[str, Any] | None:
+    """Answer the open question dialog, if any; what it asked."""
+    dialogs = [
+        each for each in Gtk.Window.list_toplevels() if isinstance(each, Gtk.MessageDialog) and each.get_visible()
+    ]
+    if not dialogs:
+        return None
+    dialog = dialogs[0]
+    asked = {'text': dialog.props.text, 'detail': dialog.props.secondary_text}
+    dialog.response(response)
+    return asked
+
+
+@scenario
+def confirm_close(app: Application) -> Iterator[Wait]:
+    """Closing asks first only when a program other than the shell still runs."""
+    window = first(app)
+    window.split(panes(window)[0], Gtk.Orientation.HORIZONTAL)
+    window.split(panes(window)[1], Gtk.Orientation.VERTICAL)
+    busy, idle, _other = panes(window)
+    yield Wait('the shells to start', lambda: all(pane.child_pid for pane in panes(window)))
+    busy.term.feed_child(b'sleep 300\n')
+    yield Wait('the program to run', lambda: busy.running_program() == 'sleep')
+    cancel, accept = Gtk.ResponseType.CANCEL, Gtk.ResponseType.ACCEPT
+    results: dict[str, Any] = {'idle_program': idle.running_program()}
+    window.request_close_pane(idle)
+    results['idle_asked'] = answer_question(cancel)
+    results['idle_closed'] = idle not in panes(window)
+    window.request_close_pane(busy)
+    results['pane_asked'] = answer_question(cancel)
+    tab = window.current_tab()
+    assert tab is not None
+    window.request_close_tab(tab)
+    results['tab_asked'] = answer_question(cancel)
+    window.close()
+    # The window system's close request arrives a moment later
+    yield Wait('the question', lambda: any(isinstance(each, Gtk.MessageDialog) for each in Gtk.Window.list_toplevels()))
+    results['window_asked'] = answer_question(cancel)
+    app.quit_all()
+    results['quit_asked'] = answer_question(cancel)
+    results['still_open'] = [len(app.windows()), len(panes(window))]
+    window.request_close_pane(busy)
+    results['agreed'] = answer_question(accept) is not None
+    results['busy_closed'] = busy not in panes(window)
+    report(**results)
+    logout(app)
+
+
 def menu_actions(window: TerminalWindow) -> list[str]:
     """The actions of the main menu, in order."""
     button = next(each for each in window.header.get_children() if isinstance(each, Gtk.MenuButton))

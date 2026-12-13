@@ -25,25 +25,43 @@ msgstr ""
 msgid "Support Tileminal on Ko-fi ☕"
 msgstr ""
 
-#: src/tileminal/app.py:68
+#: src/tileminal/app.py:69
 msgid "Start without restoring the last session"
 msgstr ""
 
-#: src/tileminal/app.py:75
+#: src/tileminal/app.py:76
 msgid "Open a new window in this directory"
 msgstr ""
 
-#: src/tileminal/app.py:83
+#: src/tileminal/app.py:84
 msgid "Open a session file as a tab (repeatable)"
 msgstr ""
 
-#: src/tileminal/app.py:94
+#: src/tileminal/app.py:95
 msgid "[-- COMMAND [ARGUMENTS…]]"
 msgstr ""
 
-#: src/tileminal/app.py:97
+#: src/tileminal/app.py:98
 msgid "A COMMAND runs in a new terminal in the working directory, split off the last used window; its shell stays open when it ends."
 msgstr ""
+
+#: src/tileminal/app.py:323
+msgid "Quit Tileminal?"
+msgstr ""
+
+#: src/tileminal/app.py:323
+msgid "_Quit All"
+msgstr ""
+
+#: src/tileminal/confirm.py:27 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
+msgid "_Cancel"
+msgstr ""
+
+#: src/tileminal/confirm.py:19
+msgid "Still running: {programs}. Closing stops it."
+msgid_plural "Still running: {programs}. Closing stops them."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/tileminal/history.py:25
 msgid "Pane"
@@ -71,7 +89,7 @@ msgid_plural "Window, {count} tabs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tileminal/history.py:57 src/tileminal/window.py:121 src/tileminal/window.py:101
+#: src/tileminal/history.py:57 src/tileminal/window.py:124 src/tileminal/window.py:104
 msgid "Recently Closed"
 msgstr ""
 
@@ -83,71 +101,71 @@ msgstr ""
 msgid "Nothing closed yet"
 msgstr ""
 
-#: src/tileminal/pane.py:58 src/tileminal/window.py:75 src/tileminal/window.py:206
+#: src/tileminal/pane.py:59 src/tileminal/window.py:78 src/tileminal/window.py:209
 msgid "Rename…"
 msgstr ""
 
-#: src/tileminal/pane.py:68 src/tileminal/pane.py:89
+#: src/tileminal/pane.py:69 src/tileminal/pane.py:90
 msgid "Maximize"
 msgstr ""
 
-#: src/tileminal/pane.py:499
+#: src/tileminal/pane.py:507
 msgid "_Paste"
 msgstr ""
 
-#: src/tileminal/pane.py:500
+#: src/tileminal/pane.py:508
 msgid "_Search…"
 msgstr ""
 
-#: src/tileminal/pane.py:502
+#: src/tileminal/pane.py:510
 msgid "Split _Right"
 msgstr ""
 
-#: src/tileminal/pane.py:503
+#: src/tileminal/pane.py:511
 msgid "Split _Down"
 msgstr ""
 
-#: src/tileminal/pane.py:505
+#: src/tileminal/pane.py:513
 msgid "Close _Pane"
 msgstr ""
 
-#: src/tileminal/pane.py:70
+#: src/tileminal/pane.py:71
 msgid "Close"
 msgstr ""
 
-#: src/tileminal/pane.py:72
+#: src/tileminal/pane.py:73
 msgid "Split Down"
 msgstr ""
 
-#: src/tileminal/pane.py:74
+#: src/tileminal/pane.py:75
 msgid "Split Right"
 msgstr ""
 
-#: src/tileminal/pane.py:76 src/tileminal/window.py:126
+#: src/tileminal/pane.py:77 src/tileminal/window.py:129
 msgid "Search (Ctrl+Shift+F)"
 msgstr ""
 
-#: src/tileminal/pane.py:89
+#: src/tileminal/pane.py:90
 msgid "Restore"
 msgstr ""
 
-#: src/tileminal/pane.py:490
+#: src/tileminal/pane.py:498
 msgid "_Open Link"
 msgstr ""
 
-#: src/tileminal/pane.py:491
+#: src/tileminal/pane.py:499
 msgid "Copy _Link"
 msgstr ""
 
-#: src/tileminal/pane.py:494
+#: src/tileminal/pane.py:502
 msgid "_Copy"
 msgstr ""
 
-#: src/tileminal/pane.py:498
+#: src/tileminal/pane.py:506
 msgid "To copy, select text, then right-click it"
 msgstr ""
 
-#: src/tileminal/pane.py:473
+#: src/tileminal/pane.py:481
 msgid "Cannot open {link}: {error}"
 msgstr ""
 
@@ -229,10 +247,6 @@ msgstr ""
 msgid "_Open"
 msgstr ""
 
-#: src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
-msgid "_Cancel"
-msgstr ""
-
 #: src/tileminal/session_files.py:25
 msgid "Tilix session (*.json)"
 msgstr ""
@@ -257,62 +271,86 @@ msgstr ""
 msgid "Empty shows the terminal title"
 msgstr ""
 
-#: src/tileminal/window.py:214
+#: src/tileminal/window.py:217
 msgid "Close Tab"
 msgstr ""
 
-#: src/tileminal/window.py:88
+#: src/tileminal/window.py:266
+msgid "Close this tab?"
+msgstr ""
+
+#: src/tileminal/window.py:266
+msgid "_Close Tab"
+msgstr ""
+
+#: src/tileminal/window.py:332
+msgid "Close this terminal?"
+msgstr ""
+
+#: src/tileminal/window.py:332
+msgid "_Close Terminal"
+msgstr ""
+
+#: src/tileminal/window.py:91
 msgid "Split Right (Ctrl+Shift+E)"
 msgstr ""
 
-#: src/tileminal/window.py:89
+#: src/tileminal/window.py:92
 msgid "Split Down (Ctrl+Shift+O)"
 msgstr ""
 
-#: src/tileminal/window.py:90
+#: src/tileminal/window.py:93
 msgid "New Tab (Ctrl+Shift+T)"
 msgstr ""
 
-#: src/tileminal/window.py:101
-msgid "New Window"
+#: src/tileminal/window.py:524
+msgid "Close this window?"
 msgstr ""
 
-#: src/tileminal/window.py:103
-msgid "Open Tilix Session…"
+#: src/tileminal/window.py:524
+msgid "_Close Window"
 msgstr ""
 
 #: src/tileminal/window.py:104
-msgid "Save Tab as Tilix Session…"
+msgid "New Window"
 msgstr ""
 
 #: src/tileminal/window.py:106
-msgid "Search…"
+msgid "Open Tilix Session…"
 msgstr ""
 
 #: src/tileminal/window.py:107
-msgid "Zoom In"
-msgstr ""
-
-#: src/tileminal/window.py:107
-msgid "Zoom Out"
-msgstr ""
-
-#: src/tileminal/window.py:107
-msgid "Normal Size"
-msgstr ""
-
-#: src/tileminal/window.py:108
-msgid "Open Config File"
-msgstr ""
-
-#: src/tileminal/window.py:108
-msgid "Reload Config"
+msgid "Save Tab as Tilix Session…"
 msgstr ""
 
 #: src/tileminal/window.py:109
-msgid "About Tileminal"
+msgid "Search…"
 msgstr ""
 
 #: src/tileminal/window.py:110
+msgid "Zoom In"
+msgstr ""
+
+#: src/tileminal/window.py:110
+msgid "Zoom Out"
+msgstr ""
+
+#: src/tileminal/window.py:110
+msgid "Normal Size"
+msgstr ""
+
+#: src/tileminal/window.py:111
+msgid "Open Config File"
+msgstr ""
+
+#: src/tileminal/window.py:111
+msgid "Reload Config"
+msgstr ""
+
+#: src/tileminal/window.py:112
+msgid "About Tileminal"
+msgstr ""
+
+#: src/tileminal/window.py:113
 msgid "Quit All"
 msgstr ""

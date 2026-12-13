@@ -59,6 +59,8 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
   the menu). Every terminal keeps its own zoom.
 - **Reopen** something you closed by accident with the clock button, or Ctrl+Shift+Z for the last one.
 - **Quit All** (in the menu, or *Quit* on the dock icon) closes everything and brings all of it back next time.
+- **Closing asks first** when a program other than the shell still runs in the terminal, tab or window (or
+  anywhere, for Quit All), and names it, e.g. "claude"; an idle shell closes right away.
 - **Save a tab** to a file, or open one as a new tab, from the menu - handy for layouts you set up often.
 - **About Tileminal** in the menu shows the version and build, and system details to copy into a bug report.
 
