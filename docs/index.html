@@ -32,153 +32,406 @@
 }
 </script>
 <style>
-  :root { color-scheme: light dark; --accent: #3584e4; --muted: #6b6b6b; --code: #f2f2f2; }
-  @media (prefers-color-scheme: dark) { :root { --muted: #a8a8a8; --code: #2a2a2a; } }
-  body { font: 17px/1.6 system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  :root { color-scheme: light dark; --accent: #3584e4; --muted: #6b6b6b; --code: #f2f2f2; --line: rgba(128,128,128,.25);
+          --bg: #fff; --card: #f7f7f8; --nav: 15rem; }
+  @media (prefers-color-scheme: dark) { :root { --muted: #a8a8a8; --code: #2a2a2a; --bg: #1c1c1e; --card: #252528; } }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  body { font: 17px/1.6 system-ui, sans-serif; margin: 0; background: var(--bg); }
+  a { color: var(--accent); }
+  .layout { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); gap: 3rem; max-width: 74rem; margin: 0 auto;
+            padding: 0 1.5rem; }
+  main { max-width: 50rem; padding: 2rem 0 4rem; }
+
+  /* Side menu: always in view on wide screens */
+  .toc { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 2rem 0;
+         display: flex; flex-direction: column; gap: 1rem; }
+  .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; color: inherit;
+           text-decoration: none; }
+  .brand img { width: 32px; height: 32px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .toc li a { display: block; padding: .3rem .9rem; margin-left: -1px; border-left: 2px solid transparent;
+              color: var(--muted); text-decoration: none; font-size: .95rem; }
+  .toc li a:hover { color: inherit; }
+  .toc li a.current { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .toc .get { margin-top: .5rem; text-align: center; padding: .5rem; border-radius: 8px; background: var(--accent);
+              color: #fff; text-decoration: none; font-weight: 600; }
+  .toc-toggle { display: none; }
+
+  /* Narrow screens: a bar on top with a Contents button that opens the same list */
+  @media (max-width: 900px) {
+    .layout { display: block; padding: 0 1.1rem; }
+    .toc { position: sticky; z-index: 2; height: auto; padding: .6rem 1.1rem; margin: 0 -1.1rem; gap: .5rem;
+           flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between;
+           background: var(--bg); border-bottom: 1px solid var(--line); }
+    .toc .get { display: none; }
+    .toc-toggle { display: block; font: inherit; font-size: .95rem; padding: .35rem .8rem; border-radius: 8px;
+                  border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
+    .toc ul { flex-basis: 100%; border-left: 0; max-height: 70vh; overflow-y: auto; }
+    .toc li a { border-left: 0; padding: .45rem .2rem; }
+    .js .toc:not(.open) ul { display: none; }
+    html { scroll-padding-top: 4rem; }
+    main { padding-top: 1.25rem; }
+  }
+
   header { display: flex; align-items: center; gap: 1rem; }
   header img { width: 64px; height: 64px; }
   h1 { margin: 0; font-size: 2.2rem; }
+  h2 { font-size: 1.6rem; margin: 0 0 .5rem; }
+  section { padding-top: 2.5rem; margin-top: 2.5rem; border-top: 1px solid var(--line); }
+  section#overview { border-top: 0; margin-top: 0; padding-top: 0; }
+  .lead { font-size: 1.1rem; margin-top: 0; }
   .tagline { margin: .25rem 0 0; color: var(--muted); }
   .buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
   .buttons a { padding: .55rem 1.1rem; border-radius: 8px; text-decoration: none; font-weight: 600;
                border: 1px solid var(--accent); color: var(--accent); }
   .buttons a.primary { background: var(--accent); color: #fff; }
   figure { margin: 1.5rem 0; }
-  figure img { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+  figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 8px; }
+  figure.shadow img { box-shadow: 0 4px 24px rgba(0,0,0,.25); }
   figcaption { color: var(--muted); font-size: .9rem; text-align: center; margin-top: .5rem; }
   pre { background: var(--code); padding: 1rem; border-radius: 8px; overflow-x: auto; }
-  a { color: var(--accent); }
-  table { border-collapse: collapse; }
-  td { padding: .3rem 1rem .3rem 0; border-bottom: 1px solid rgba(128,128,128,.25); vertical-align: top; }
+  code { font-family: ui-monospace, monospace; font-size: .92em; }
+  li { margin: .25rem 0; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { padding: .35rem 1rem .35rem 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
   td:first-child { white-space: nowrap; font-family: ui-monospace, monospace; font-size: .9em; }
-  footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  h3 { font-size: 1.15rem; margin: 1.5rem 0 .25rem; }
+  /* Tables drawn like on GitHub: cell borders, a header row and striped rows */
+  table.grid { width: auto; }
+  .grid th, .grid td { border: 1px solid var(--line); padding: .4rem .8rem; }
+  .grid th { background: var(--card); font-weight: 600; }
+  .grid tbody tr:nth-child(even) { background: var(--card); }
+  .grid td:first-child { white-space: normal; font-family: inherit; font-size: inherit; }
+  .settings td:nth-child(2) { white-space: nowrap; }
+  .keys td:first-child { white-space: nowrap; font-family: ui-monospace, monospace; font-size: .9em; }
+  /* Phones: each shortcut's keys above its description, so nothing is cut off */
+  @media (max-width: 600px) {
+    .keys, .keys tbody, .keys tr, .keys td { display: block; }
+    .keys tr { border: 1px solid var(--line); border-bottom: 0; padding: .35rem .7rem; }
+    .keys tr:last-child { border-bottom: 1px solid var(--line); }
+    .keys td { border: 0; padding: 0; white-space: normal; }
+  }
+
+  /* Feature cards at the top, each one a link to its section */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .9rem; margin: 1.5rem 0; }
+  .cards a { display: block; padding: 1rem 1.1rem; border-radius: 10px; background: var(--card); color: inherit;
+             text-decoration: none; border: 1px solid var(--line); }
+  .cards a:hover { border-color: var(--accent); }
+  .cards strong { display: block; margin-bottom: .2rem; }
+  .cards span { color: var(--muted); font-size: .93rem; line-height: 1.45; }
+  footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<header>
-  <img src="icon.svg" alt="" width="64" height="64">
-  <div>
-    <h1>Tileminal</h1>
-    <p class="tagline">A terminal for Linux with tabs, splits, and a memory.</p>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <a class="brand" href="#overview"><img src="icon.svg" alt="" width="32" height="32"> Tileminal</a>
+  <button class="toc-toggle" type="button" aria-expanded="false">Contents</button>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#splits">Tabs, splits and windows</a></li>
+    <li><a href="#drag-and-drop">Drag and drop</a></li>
+    <li><a href="#session">Session restore</a></li>
+    <li><a href="#search">Search</a></li>
+    <li><a href="#run-command">Run a command</a></li>
+    <li><a href="#mouse">Right-click and mouse</a></li>
+    <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#more">More</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#command-line">Command line</a></li>
+  </ul>
+  <a class="get" href="#install">Install Tileminal</a>
+</nav>
+
+<main>
+<section id="overview">
+  <header>
+    <img src="icon.svg" alt="" width="64" height="64">
+    <div>
+      <h1>Tileminal</h1>
+      <p class="tagline">A terminal for Linux with tabs, splits, and a memory.</p>
+    </div>
+  </header>
+
+  <div class="buttons">
+    <a class="primary" href="https://github.com/realjjaveweb/tileminal">Get it on GitHub</a>
+    <a href="https://github.com/realjjaveweb/tileminal/issues">Report an issue</a>
+    <a href="https://ko-fi.com/javeweb">Support on Ko-fi</a>
   </div>
-</header>
 
-<div class="buttons">
-  <a class="primary" href="https://github.com/realjjaveweb/tileminal">Get it on GitHub</a>
-  <a href="https://github.com/realjjaveweb/tileminal/issues">Report an issue</a>
-  <a href="https://ko-fi.com/javeweb">Support on Ko-fi</a>
-</div>
+  <p>
+    Close it, reboot, open it again, and your windows, tabs, splits and folders are all where you left them.
+    Tileminal is free and open source (MIT), built with GTK and VTE, and made for people who work in many
+    shells at once. If you liked Tilix or Terminator, it will feel at home.
+  </p>
 
-<p>
-  Close it, reboot, open it again, and your windows, tabs, splits and folders are all where you left them.
-  Tileminal is free and open source (MIT), built with GTK and VTE, and made for people who work in many
-  shells at once. If you liked Tilix or Terminator, it will feel at home.
-</p>
+  <figure class="shadow">
+    <img src="screenshot.png" width="1004" height="727"
+         alt="Tileminal with two tabs, the first one split into three terminals, searching a log in one of them">
+    <figcaption>Two tabs, the first one split into three terminals, searching a log in one of them</figcaption>
+  </figure>
 
-<figure>
-  <img src="screenshot.png" width="1004" height="727"
-       alt="Tileminal with two tabs, the first one split into three terminals, searching a log in one of them">
-  <figcaption>Two tabs, the first one split into three terminals, searching a log in one of them</figcaption>
-</figure>
+  <div class="cards">
+    <a href="#splits"><strong>Tabs and splits</strong><span>Split any terminal right or down, as often as you like,
+      in as many tabs and windows as you need</span></a>
+    <a href="#drag-and-drop"><strong>Drag and drop</strong><span>Rearrange terminals by dragging, with a preview of
+      where they will land</span></a>
+    <a href="#session"><strong>Session restore</strong><span>Every window, tab, split and folder comes back after a
+      reboot or a crash</span></a>
+    <a href="#search"><strong>Search</strong><span>Search the screen and the scrollback as you type, with case, word
+      and regex options</span></a>
+    <a href="#run-command"><strong>Run a command</strong><span><code>tileminal -- COMMAND</code> opens it as a new
+      split in the window you are working in</span></a>
+    <a href="#mouse"><strong>Works with mouse programs</strong><span>Agent sessions, vim and others get the
+      right-click, as in any terminal</span></a>
+  </div>
+</section>
 
-<h2>Features</h2>
+<section id="splits">
+  <h2>Tabs, splits and windows</h2>
+  <p class="lead">Lay out as many shells as a task needs, and keep each task in its own tab.</p>
+  <ul>
+    <li>Split any terminal right or down, as many times as you like, with the buttons at the top left, the
+      buttons on each terminal's title bar, the right-click menu or Ctrl+Shift+E / Ctrl+Shift+O</li>
+    <li>Each split terminal gets a small title bar with its own split, search, maximize and close buttons
+      (or show it on every terminal with one setting)</li>
+    <li>Maximize one terminal of a split to fill the tab, and restore it again</li>
+    <li>Resize splits by dragging the divider between them</li>
+    <li>Move between terminals with Alt+arrows</li>
+    <li>Several windows, each with its own tabs and splits</li>
+    <li>Rename a tab or a terminal with the little &#8964; next to its title, or by double-clicking a tab;
+      leave the name empty to go back to the title the terminal sets itself</li>
+    <li>Close tabs with their close button or a middle click</li>
+  </ul>
+</section>
 
-<h3>Tabs, splits and windows</h3>
-<ul>
-  <li>Split any terminal right or down, as many times as you like, with the buttons at the top left, the
-    buttons on each terminal's title bar, the right-click menu or Ctrl+Shift+E / Ctrl+Shift+O</li>
-  <li>Each split terminal gets a small title bar with its own split, search, maximize and close buttons
-    (or show it on every terminal with one setting)</li>
-  <li>Maximize one terminal of a split to fill the tab, and restore it again</li>
-  <li>Resize splits by dragging the divider between them</li>
-  <li>Several windows, each with its own tabs and splits</li>
-  <li>Rename a tab or a terminal with the little &#8964; next to its title, or by double-clicking a tab;
-    leave the name empty to go back to the title the terminal sets itself</li>
-  <li>Close tabs with their close button or a middle click</li>
-</ul>
+<section id="drag-and-drop">
+  <h2>Drag and drop</h2>
+  <p class="lead">Changed your mind about a layout? Drag a terminal somewhere else, no need to start over.</p>
+  <ul>
+    <li>Drag a terminal by its title bar onto another terminal of the tab</li>
+    <li>While you drag, the terminal under the pointer highlights the area where the dragged one will land,
+      so you see the result before you let go</li>
+    <li>Drop it on an edge to put it on that side, or in the middle to swap the two</li>
+    <li>Reorder tabs by dragging them</li>
+  </ul>
+  <figure>
+    <img src="screenshot-drag-and-drop.png" width="1056" height="779" loading="lazy"
+         alt="The docs terminal being dragged onto the right half of the api terminal, which is highlighted">
+    <figcaption>Dragging "docs" onto the right edge of "api": the highlighted half is where it will go</figcaption>
+  </figure>
+</section>
 
-<h3>Drag and drop</h3>
-<ul>
-  <li>Rearrange terminals by dragging a terminal's title bar onto another terminal of the tab</li>
-  <li>While you drag, the terminal under the pointer highlights the area where the dragged one will land,
-    so you see the result before you let go</li>
-  <li>Drop it on an edge to put it on that side, or in the middle to swap the two</li>
-  <li>Reorder tabs by dragging them</li>
-</ul>
+<section id="session">
+  <h2>A session that survives restarts</h2>
+  <p class="lead">Log out, reboot, or let it crash: everything comes back as it was.</p>
+  <h3>What comes back</h3>
+  <div class="table-wrap">
+  <table class="grid">
+    <thead><tr><th>You...</th><th>Next start</th></tr></thead>
+    <tbody>
+    <tr><td>log out, reboot, crash, or use Quit All</td><td>everything</td></tr>
+    <tr><td>close the last window and it has splits or tabs</td><td>that window</td></tr>
+    <tr><td>close the last window and it's a single terminal</td><td>a fresh window</td></tr>
+    <tr><td>close a terminal, a tab or one of several windows</td><td>nothing - it's in the closed list</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    The session is saved to <code>~/.local/state/tileminal/session.json</code> whenever something changes. A new
+    version only replaces the old one after it has been written and read back successfully, and the last 10
+    versions are kept in <code>history/</code> next to it, so a crash or a full disk can't wipe your layout.
+  </p>
+  <p>
+    Closed terminals, tabs and windows can be reopened from the clock button, a list that shows the layout of
+    each closed tab or window, or the last one with Ctrl+Shift+Z.
+  </p>
+  <p>
+    Each shell gets a <code>TERMINAL_PANE_ID</code> environment variable that stays the same across restarts,
+    handy for per-terminal history files or scripts.
+  </p>
+</section>
 
-<h3>Keyboard shortcuts</h3>
-<table>
-  <tr><td>Ctrl+Shift+E / Ctrl+Shift+O</td><td>Split right / down</td></tr>
-  <tr><td>Ctrl+Shift+W</td><td>Close terminal</td></tr>
-  <tr><td>Alt+arrows</td><td>Move between terminals</td></tr>
-  <tr><td>Ctrl+Shift+T</td><td>New tab</td></tr>
-  <tr><td>Ctrl+PgUp / Ctrl+PgDn</td><td>Previous / next tab</td></tr>
-  <tr><td>Ctrl+Shift+PgUp / Ctrl+Shift+PgDn</td><td>Move tab left / right</td></tr>
-  <tr><td>Alt+1 &hellip; Alt+9</td><td>Jump to tab</td></tr>
-  <tr><td>Ctrl+Shift+N</td><td>New window</td></tr>
-  <tr><td>Ctrl+Shift+Q</td><td>Close window</td></tr>
-  <tr><td>Ctrl+Shift+Z</td><td>Reopen the last closed terminal, tab or window</td></tr>
-  <tr><td>Ctrl+Shift+C / Ctrl+Shift+V</td><td>Copy / paste</td></tr>
-  <tr><td>Ctrl+Shift+F</td><td>Search in the terminal</td></tr>
-  <tr><td>Enter or F3 / Shift+Enter or Shift+F3</td><td>Next match down / previous match up</td></tr>
-  <tr><td>Ctrl+Plus / Ctrl+Minus / Ctrl+0</td><td>Zoom in / zoom out / normal size</td></tr>
-  <tr><td>Ctrl+click</td><td>Open a link</td></tr>
-</table>
+<section id="search">
+  <h2>Search</h2>
+  <p class="lead">Find that one error in a long log without scrolling.</p>
+  <ul>
+    <li>Search the screen and the scrollback as you type, from the magnifier button, the menu, the right-click
+      menu or Ctrl+Shift+F</li>
+    <li>Match case, whole word and regular expression toggles</li>
+    <li>Shows which match you are on, for example "5 of 6", and asks before continuing from the other end</li>
+    <li>Enter or F3 for the next match, Shift+Enter or Shift+F3 for the previous one</li>
+    <li>Each terminal has its own search, and remembers it, even after a restart</li>
+  </ul>
+  <figure class="shadow">
+    <img src="screenshot-search.png" width="500" height="340" loading="lazy"
+         alt="The search bar of a terminal, on the 5th of 6 matches of payments in a log">
+    <figcaption>Searching a log: match 5 of 6, with the case, whole word and regex toggles</figcaption>
+  </figure>
+</section>
 
-<h3>A session that survives restarts</h3>
-<ul>
-  <li>Every window, tab, split and working directory comes back after logging out, rebooting or a crash</li>
-  <li>Quit All closes everything and brings all of it back next time</li>
-  <li>The session is saved whenever something changes, written safely, and the last 10 versions are kept,
-    so a crash or a full disk can't wipe your layout</li>
-  <li>Reopen closed terminals, tabs and windows from the clock button, a list that shows the layout of each
-    closed tab or window, or the last one with Ctrl+Shift+Z</li>
-  <li>Each shell gets a <code>TERMINAL_PANE_ID</code> environment variable that stays the same across restarts,
-    handy for per-terminal history files or scripts</li>
-</ul>
+<section id="run-command">
+  <h2>Run a command</h2>
+  <p class="lead">Start a command in Tileminal from anywhere, and it joins the window you are working in.</p>
+<pre><code>tileminal -w ~/projects/web -- python3 -m http.server</code></pre>
+  <ul>
+    <li>The command opens as a new split in the current tab of the last used window, last in reading order;
+      a new window only when none is open</li>
+    <li><code>-w DIR</code> sets its folder; without it, the folder you ran it from</li>
+    <li>It runs in your interactive shell, with your shell config, and the shell stays open when it ends</li>
+    <li>Ctrl+C stops just the command; it is not run again when the session is restored</li>
+    <li>Handy for "open in terminal" launchers and agent tools, and it works as the default terminal of
+      <code>xdg-terminal-exec</code></li>
+  </ul>
+  <figure>
+    <img src="screenshot-run-command.png" width="1056" height="779" loading="lazy"
+         alt="A web server started from the command line, in a new terminal at the bottom right of the window">
+    <figcaption>The command got a new split at the bottom right, next to the terminals already open</figcaption>
+  </figure>
+</section>
 
-<h3>Search</h3>
-<ul>
-  <li>Search the screen and the scrollback as you type, from the magnifier button, the menu, the right-click
-    menu or Ctrl+Shift+F</li>
-  <li>Match case, whole word and regular expression toggles</li>
-  <li>Shows which match you are on, for example "3 of 12", and asks before continuing from the other end</li>
-  <li>Enter or F3 for the next match, Shift+Enter or Shift+F3 for the previous one</li>
-  <li>Each terminal remembers its last search, even after a restart</li>
-</ul>
+<section id="mouse">
+  <h2>Right-click and programs that use the mouse</h2>
+  <p class="lead">Works the way you are used to from other terminals.</p>
+  <ul>
+    <li>Right-click opens the terminal's menu: copy, paste, search, split, close, and open or copy links</li>
+    <li>Programs that use the mouse (agent sessions, vim, mc and others) get the right-click themselves and do
+      what they would do in any terminal; some agent sessions, for example, copy the selected text</li>
+    <li>Shift+right-click always opens Tileminal's menu</li>
+    <li>Ctrl+click opens links</li>
+  </ul>
+</section>
 
-<h3>Everything else</h3>
-<ul>
-  <li>Open and save tabs as Tilix session files, handy for layouts you set up often</li>
-  <li>Zoom each terminal on its own with Ctrl+Plus, Ctrl+Minus and Ctrl+0</li>
-  <li>Right-click menu to copy, paste, search, split, close, and open or copy links; programs that use the
-    mouse get the right-click themselves, as in other terminals, and Shift+right-click opens the menu there</li>
-  <li>Quick actions on the dock icon: New Window, Start Without Restoring and Quit (which keeps everything for next time)</li>
-  <li>Dark and light color schemes or your own colors, font, cursor shape, scrollback length and more in a
-    simple config file, reloaded without restarting</li>
-  <li>Follows the desktop's monospace font unless you pick another one</li>
-  <li>Run a command with <code>tileminal -w DIR -- COMMAND</code>: it opens as a new terminal split off the last
-    used window, runs in your interactive shell, and the shell stays open when it ends; handy for "open in terminal" launchers, and it works as the
-    default terminal of <code>xdg-terminal-exec</code></li>
-  <li>Command line options to start fresh, open a window in a folder or open a session file</li>
-  <li>An About dialog with the version and build, and system details to copy into a bug report</li>
-  <li>Translated to Spanish, Catalan and Asturian</li>
-  <li>Free and open source under the MIT license</li>
-</ul>
+<section id="shortcuts">
+  <h2>Keyboard shortcuts</h2>
+  <div class="table-wrap">
+  <table class="grid keys">
+    <tr><td>Ctrl+Shift+E / Ctrl+Shift+O</td><td>Split right / down</td></tr>
+    <tr><td>Ctrl+Shift+W</td><td>Close terminal</td></tr>
+    <tr><td>Alt+arrows</td><td>Move between terminals</td></tr>
+    <tr><td>Ctrl+Shift+T</td><td>New tab</td></tr>
+    <tr><td>Ctrl+PgUp / Ctrl+PgDn</td><td>Previous / next tab</td></tr>
+    <tr><td>Ctrl+Shift+PgUp / Ctrl+Shift+PgDn</td><td>Move tab left / right</td></tr>
+    <tr><td>Alt+1 &hellip; Alt+9</td><td>Jump to tab</td></tr>
+    <tr><td>Ctrl+Shift+N</td><td>New window</td></tr>
+    <tr><td>Ctrl+Shift+Q</td><td>Close window</td></tr>
+    <tr><td>Ctrl+Shift+Z</td><td>Reopen the last closed terminal, tab or window</td></tr>
+    <tr><td>Ctrl+Shift+C / Ctrl+Shift+V</td><td>Copy / paste</td></tr>
+    <tr><td>Ctrl+Shift+F</td><td>Search in the terminal</td></tr>
+    <tr><td>Enter or F3 / Shift+Enter or Shift+F3</td><td>Next match down / previous match up</td></tr>
+    <tr><td>Ctrl+Plus / Ctrl+Minus / Ctrl+0</td><td>Zoom in / zoom out / normal size</td></tr>
+    <tr><td>Ctrl+click</td><td>Open a link</td></tr>
+  </table>
+  </div>
+</section>
 
-<h2>Install</h2>
-<p>On a standard Ubuntu desktop (24.04 and newer) everything it needs is already installed:</p>
+<section id="settings">
+  <h2>Settings</h2>
+  <p>
+    <code>~/.config/tileminal/config.json</code>, created on the first start. Open it from the menu and use
+    <em>Reload Config</em> after editing.
+  </p>
+  <div class="table-wrap">
+  <table class="grid settings">
+    <thead><tr><th>Setting</th><th>Default</th><th></th></tr></thead>
+    <tbody>
+    <tr><td><code>font</code></td><td><code>null</code></td><td>e.g. <code>"Monospace 12"</code>; <code>null</code> follows the desktop's monospace font</td></tr>
+    <tr><td><code>color_scheme</code></td><td><code>"dark"</code></td><td><code>"dark"</code>, <code>"light"</code>, or your own <code>{"foreground", "background", "palette"}</code></td></tr>
+    <tr><td><code>cursor_shape</code></td><td><code>"block"</code></td><td><code>"block"</code>, <code>"ibeam"</code> or <code>"underline"</code></td></tr>
+    <tr><td><code>scrollback_lines</code></td><td><code>10000</code></td><td></td></tr>
+    <tr><td><code>pane_headers</code></td><td><code>"splits"</code></td><td>title bars only on split terminals, or <code>"always"</code></td></tr>
+    <tr><td><code>closed_history</code></td><td><code>20</code></td><td>how many closed things to remember</td></tr>
+    <tr><td><code>session_history</code></td><td><code>10</code></td><td>how many old session versions to keep</td></tr>
+    <tr><td><code>autosave_interval</code></td><td><code>5</code></td><td>seconds</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Each terminal can also be zoomed on its own with Ctrl+Plus, Ctrl+Minus and Ctrl+0.</p>
+</section>
+
+<section id="more">
+  <h2>More</h2>
+  <ul>
+    <li>Open and save tabs as Tilix session files, handy for layouts you set up often</li>
+    <li>Quick actions on the dock icon: New Window, Start Without Restoring and Quit (which keeps everything
+      for next time)</li>
+    <li>Translated to Spanish, Catalan and Asturian</li>
+    <li>Free and open source under the MIT license</li>
+  </ul>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>On a standard Ubuntu desktop (24.04 and newer) everything it needs is already installed:</p>
 <pre><code>git clone https://github.com/realjjaveweb/tileminal.git
 cd tileminal
 sh install.sh</code></pre>
-<p>
-  See the <a href="https://github.com/realjjaveweb/tileminal#readme">README</a> for settings, the command
-  line and other distributions.
-</p>
+  <p>
+    To update, run <code>git pull</code> in that folder. See the
+    <a href="https://github.com/realjjaveweb/tileminal#readme">README</a> for other distributions.
+  </p>
+</section>
+
+<section id="command-line">
+  <h2>Command line</h2>
+<pre><code>tileminal                    restore the last session
+tileminal --fresh            start empty
+tileminal -w DIR             open a window in DIR
+tileminal --session FILE     open a saved session file as a tab
+tileminal -w DIR -- CMD ...  run a command in a new terminal in DIR</code></pre>
+</section>
 
 <footer>
   Tileminal is made by an indie developer, in spare time. If it makes your days a little easier, please
   consider <a href="https://ko-fi.com/javeweb">supporting it on Ko-fi</a>.
 </footer>
+</main>
+</div>
+
+<script>
+// The menu on narrow screens, and the "you are here" mark in the menu; the page works without both
+(function () {
+  var nav = document.querySelector('.toc');
+  var toggle = nav.querySelector('.toc-toggle');
+  toggle.addEventListener('click', function () {
+    toggle.setAttribute('aria-expanded', String(nav.classList.toggle('open')));
+  });
+  var links = {};
+  nav.querySelectorAll('ul a').forEach(function (link) { links[link.hash.slice(1)] = link; });
+  function mark(current) {
+    Object.keys(links).forEach(function (id) { links[id].classList.toggle('current', id === current); });
+  }
+  // A section picked in the menu stays marked, also the short ones at the bottom that never reach the top,
+  // until the reader scrolls on their own
+  var picked = null;
+  nav.querySelectorAll('ul a').forEach(function (link) {
+    link.addEventListener('click', function () {
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      picked = link.hash.slice(1);
+      mark(picked);
+    });
+  });
+  ['wheel', 'touchmove', 'keydown'].forEach(function (type) {
+    window.addEventListener(type, function () { if (picked) { picked = null; spy(); } }, { passive: true });
+  });
+  var visible = {};
+  function spy() {
+    if (picked) return;
+    var current = Object.keys(links).find(function (id) { return visible[id]; });
+    if (current) mark(current);
+  }
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
+    spy();
+  }, { rootMargin: '0px 0px -70% 0px' });
+  if (links[location.hash.slice(1)]) { picked = location.hash.slice(1); mark(picked); }
+  document.querySelectorAll('main section').forEach(function (section) { observer.observe(section); });
+})();
+</script>
 </body>
 </html>
