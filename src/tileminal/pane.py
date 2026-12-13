@@ -9,6 +9,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from tileminal._gi import Gdk, Gio, GLib, Gtk, Pango, Vte
+from tileminal.dropping import dropped_text
 from tileminal.files import HOME, shorten_home
 from tileminal.geometry import Zone
 from tileminal.i18n import _
@@ -228,6 +229,11 @@ class Pane(Gtk.Box):
             self.term.connect('current-directory-uri-changed', lambda _term: self.title_changed())
         self.term.connect('focus-in-event', self.on_focus_in)
         self.term.connect('button-press-event', self.on_button_press)
+        # Files and text dropped from other apps are pasted, as in other terminals; VTE leaves that to the app
+        self.term.drag_dest_set(Gtk.DestDefaults.ALL, [], Gdk.DragAction.COPY)
+        self.term.drag_dest_add_uri_targets()
+        self.term.drag_dest_add_text_targets()
+        self.term.connect('drag-data-received', self.on_drag_data_received)
         self.show_all()
         self.spawn(command)
 
@@ -393,7 +399,23 @@ class Pane(Gtk.Box):
     def paste(self) -> None:
         self.term.paste_clipboard()
 
+    def paste_text(self, text: str) -> None:
+        """Paste text as if from the clipboard, so programs see a paste (e.g. a dropped image's path)."""
+        if hasattr(self.term, 'paste_text'):
+            self.term.paste_text(text)
+        else:
+            self.term.feed_child(text.encode())
+
     # --- events
+
+    def on_drag_data_received(
+        self, _term: Vte.Terminal, _context: Any, _x: int, _y: int, data: Any, *_rest: Any
+    ) -> None:
+        uris = data.get_uris()
+        text = dropped_text(list(uris)) if uris else data.get_text()
+        if text:
+            self.paste_text(text)
+            self.term.grab_focus()
 
     def on_child_exited(self, _term: Vte.Terminal, status: int) -> None:
         self.child_pid = None

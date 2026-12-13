@@ -86,6 +86,9 @@ Right-click opens the terminal's menu. Programs that use the mouse themselves (f
 Code, mc or vim with mouse support) get the right-click instead, the same as in other terminals: there,
 right-click text the program selected to copy it, and Shift+right-click opens the menu.
 
+Dropping files on a terminal, e.g. from the file manager, pastes their paths, quoted for the shell; so you can
+drop an image into an agent session the same way as in other terminals.
+
 ## What comes back
 
 | You... | Next start |
