@@ -1,6 +1,6 @@
 import pytest
 
-from tileminal.geometry import Direction, Rect, Zone, drop_zone_at, nearest
+from tileminal.geometry import Direction, Rect, Zone, drop_zone_at, nearest, side_by_side_fits
 
 
 @pytest.mark.parametrize(
@@ -51,3 +51,10 @@ def test_nearest_prefers_a_shared_edge() -> None:
     above = Rect(100, 0, 200, 98)
     diagonal = Rect(0, 50, 98, 99)
     assert nearest(current, [('diagonal', diagonal), ('above', above)], 'up') == 'above'
+
+
+def test_side_by_side_only_when_it_fits() -> None:
+    assert side_by_side_fits(400, 300, 800)
+    assert not side_by_side_fits(600, 300, 800)
+    # Width not known yet: side by side as usual
+    assert side_by_side_fits(600, 300, 0)

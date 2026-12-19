@@ -677,6 +677,30 @@ def move_pane_to_tab(app: Application) -> Iterator[Wait]:
 
 
 @scenario
+def move_wide_tab(app: Application) -> Iterator[Wait]:
+    """Terminals moved where side by side would not fit go below instead: the window stays as wide."""
+    window = first(app)
+    window.resize(700, 500)
+    for _ in range(2):
+        window.split(window.active_pane(), Gtk.Orientation.HORIZONTAL)
+    window.add_tab(cwd='/usr')
+    for _ in range(2):
+        window.split(window.active_pane(), Gtk.Orientation.HORIZONTAL)
+    yield until_settled(app)
+    width = window.get_allocated_width()
+    target, source = window.tabs()
+    window.move_tab_to_tab(source, target)
+    yield until_settled(app)
+    root = target.root
+    report(
+        counts=pane_counts(window),
+        vertical=isinstance(root, Split) and root.get_orientation() == Gtk.Orientation.VERTICAL,
+        wider=window.get_allocated_width() > width,
+    )
+    logout(app)
+
+
+@scenario
 def move_tab_to_tab(app: Application) -> Iterator[Wait]:
     """A whole tab moves with "Move to Tab" in the tab's menu; with several terminals only once agreed."""
     window = first(app)

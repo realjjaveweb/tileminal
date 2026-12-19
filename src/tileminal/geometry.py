@@ -28,6 +28,14 @@ def drop_zone_at(x: float, y: float, width: float, height: float) -> Zone:
     return 'top' if dy < 0 else 'bottom'
 
 
+def side_by_side_fits(target_min: int, moved_min: int, available: int) -> bool:
+    """Whether a moved layout can go next to the target's without making the window wider.
+
+    ``available`` is the width the tab has now (0 or less when not known yet).
+    """
+    return available <= 0 or target_min + moved_min <= available
+
+
 def nearest(current: Rect, candidates: Iterable[tuple[T, Rect]], direction: Direction) -> T | None:
     """The candidate next to ``current`` in ``direction``.
 

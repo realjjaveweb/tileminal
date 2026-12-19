@@ -10,7 +10,7 @@ from tileminal._gi import Gdk, Gio, GLib, Gtk, Pango
 from tileminal.confirm import ask, confirm_close
 from tileminal.dragging import PaneMover, widget_rect
 from tileminal.files import HOME
-from tileminal.geometry import Direction, nearest
+from tileminal.geometry import Direction, nearest, side_by_side_fits
 from tileminal.history import HistoryPopover
 from tileminal.i18n import _, ngettext
 from tileminal.layout import Split, Tab, build_tree, freeze_ratios, replace_child, take_out
@@ -327,14 +327,14 @@ class TerminalWindow(Gtk.ApplicationWindow):
         ask(self, question, detail, _('_Move'), lambda: self.move_tab_to_tab(source, target))
 
     def move_tab_to_tab(self, source: Tab, target: Tab | None) -> None:
-        """Move the whole layout of ``source`` to the right of ``target``'s; ``source`` closes."""
+        """Move the layout of ``source`` next to ``target``'s (below it when there is no room); ``source`` closes."""
         root = source.root
         if target is None or root is None or self.notebook.page_num(source) < 0:
             return
         self._move_to_tab(root, source, target, source.focused_pane())
 
     def move_pane_to_tab(self, pane: Pane, target: Tab | None) -> None:
-        """Move one terminal to the right of ``target``'s layout; a tab left without terminals closes."""
+        """Move one terminal next to ``target``'s layout (below it when there is no room); an emptied tab closes."""
         source = pane.tab
         if target is None or source is None or self.notebook.page_num(source) < 0:
             return
@@ -348,9 +348,16 @@ class TerminalWindow(Gtk.ApplicationWindow):
         self.unmaximize(target)
         freeze_ratios(moved)
         freeze_ratios(target.root)
-        take_out(moved)
         old = target.root
-        replace_child(target, old, lambda: Split(HORIZONTAL, old, moved))
+        # Next to the target's terminals when there is room, otherwise below them, so a move never
+        # makes the window wider than it is
+        fits = side_by_side_fits(
+            old.get_preferred_width().minimum_width,
+            moved.get_preferred_width().minimum_width,
+            self.notebook.get_allocated_width(),
+        )
+        take_out(moved)
+        replace_child(target, old, lambda: Split(HORIZONTAL if fits else VERTICAL, old, moved))
         if source.root is None:
             self.close_tab(source, remember=False)
         target.active_pane = focus

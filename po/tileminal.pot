@@ -365,11 +365,11 @@ msgstr ""
 msgid "_Move"
 msgstr ""
 
-#: src/tileminal/window.py:410
+#: src/tileminal/window.py:417
 msgid "Close this terminal?"
 msgstr ""
 
-#: src/tileminal/window.py:410
+#: src/tileminal/window.py:417
 msgid "_Close Terminal"
 msgstr ""
 
@@ -395,11 +395,11 @@ msgid_plural "Move all {count} terminals to “{tab}”?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tileminal/window.py:602
+#: src/tileminal/window.py:609
 msgid "Close this window?"
 msgstr ""
 
-#: src/tileminal/window.py:602
+#: src/tileminal/window.py:609
 msgid "_Close Window"
 msgstr ""
 

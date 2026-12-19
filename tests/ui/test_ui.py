@@ -436,3 +436,10 @@ def test_a_command_joins_the_open_window_last_in_reading_order(run: Any, tmp_pat
     assert right[:3] == [1, 0.5, top_right]
     assert right[3][0] == 0 and right[3][2:] == [bottom_right, result['command_pane']]
     assert other_tab == saved['layouts'][0][1]
+
+
+def test_moved_terminals_go_below_when_side_by_side_does_not_fit(run: Any) -> None:
+    result = run('move_wide_tab')
+    assert result['counts'] == [6]
+    assert result['vertical']
+    assert not result['wider']
