@@ -288,7 +288,7 @@ def quick_button_drafts(app: Application) -> Iterator[Wait]:
         'open_after_save': quick_dialog() is dialog,
         'message': dialog.message.get_text(),
         'marked': [row.text_frame.get_style_context().has_class('tileminal-missing') for row in dialog.row_list()],
-        'bar': [button.get_label() for button in pane.quick_bar.get_children()],
+        'bar': [button.get_label() for button in pane.quick_bar.button_widgets()],
     }
     # Closing keeps the unfinished button for next time
     dialog.response(Gtk.ResponseType.CLOSE)
@@ -301,7 +301,7 @@ def quick_button_drafts(app: Application) -> Iterator[Wait]:
     dialog.row_list()[1].text.get_buffer().set_text('run the tests')
     dialog.response(Gtk.ResponseType.OK)
     results['closed_when_done'] = quick_dialog() is None
-    results['bar_done'] = [button.get_label() for button in pane.quick_bar.get_children()]
+    results['bar_done'] = [button.get_label() for button in pane.quick_bar.button_widgets()]
     results['draft_left'] = app.quick_draft_path().exists()
     # Edits closed without saving come back; Discard Changes goes back to what the terminals show
     app.activate_action('quick-buttons', None)
@@ -389,7 +389,7 @@ def quick_buttons(app: Application) -> Iterator[Wait]:
         hidden_at_first=hidden_at_first,
         dialog_closed=dialog not in Gtk.Window.list_toplevels(),
         stored=json.loads(app.config.path.read_text())['quick_buttons'],
-        bars=[[button.get_label() for button in each.quick_bar.get_children()] for each in panes(window)],
+        bars=[[button.get_label() for button in each.quick_bar.button_widgets()] for each in panes(window)],
         shown=[each.quick_bar.get_visible() for each in panes(window)],
     )
     # The program turns on bracketed paste and shows what it receives, made visible by cat -v; it only
@@ -400,9 +400,27 @@ def quick_buttons(app: Application) -> Iterator[Wait]:
         return str(pane.term.get_text_format(Vte.Format.TEXT))
 
     yield Wait('the program to start', lambda: 'READY' in text())
-    pane.quick_bar.get_children()[0].clicked()
+    pane.quick_bar.button_widgets()[0].clicked()
     yield Wait('the text and Enter to reach the program', lambda: text().count('go on') >= 2)
     report(received=[line.strip() for line in text().splitlines() if 'go on' in line])
+    logout(app)
+
+
+@scenario
+def narrow_panes(app: Application) -> Iterator[Wait]:
+    """Many quick buttons do not make a terminal, or a row of terminals, any wider."""
+    window = first(app)
+    buttons = [{'icon': '🚀', 'label': f'A long label {n}', 'text': 'x'} for n in range(8)]
+    app.config.save_value('quick_buttons', buttons)
+    app.reload_config()
+    for _ in range(2):
+        window.split(panes(window)[-1], Gtk.Orientation.HORIZONTAL)
+    yield Wait('the bars to show', lambda: all(each.quick_bar.get_visible() for each in panes(window)))
+    report(
+        buttons=[len(each.quick_bar.button_widgets()) for each in panes(window)],
+        pane_min=[each.get_preferred_width().minimum_width for each in panes(window)],
+        bar_natural=panes(window)[0].quick_bar.row.get_preferred_width().natural_width,
+    )
     logout(app)
 
 

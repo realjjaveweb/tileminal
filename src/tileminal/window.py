@@ -10,7 +10,7 @@ from tileminal._gi import Gdk, Gio, GLib, Gtk, Pango
 from tileminal.confirm import ask, confirm_close
 from tileminal.dragging import PaneMover, widget_rect
 from tileminal.files import HOME
-from tileminal.geometry import Direction, nearest, side_by_side_fits
+from tileminal.geometry import Direction, fit_size, nearest, side_by_side_fits
 from tileminal.history import HistoryPopover
 from tileminal.i18n import _, ngettext
 from tileminal.layout import Split, Tab, build_tree, freeze_ratios, replace_child, take_out
@@ -67,6 +67,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
             self._restore(data)
         else:
             self.add_tab(cwd=cwd, command=command)
+        self.normal_size = fit_size(self.normal_size, work_area())
         self.set_default_size(*self.normal_size)
         self.notebook.show()
         self.header.show_all()
@@ -619,3 +620,18 @@ class TerminalWindow(Gtk.ApplicationWindow):
             'activeTab': max(0, self.notebook.get_current_page()),
             'tabs': [tab.to_data() for tab in self.tabs() if tab.root is not None],
         }
+
+
+def work_area() -> tuple[int, int] | None:
+    """The largest work area (screen without panels and docks) of all monitors, if GTK knows any.
+
+    The window may open on any monitor and GTK does not say which before it is shown, so a size
+    that fits the biggest one is kept as it is.
+    """
+    display = Gdk.Display.get_default()
+    if display is None:
+        return None
+    areas = [display.get_monitor(i).get_workarea() for i in range(display.get_n_monitors())]
+    if not areas:
+        return None
+    return max(area.width for area in areas), max(area.height for area in areas)

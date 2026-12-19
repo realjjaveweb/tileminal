@@ -36,6 +36,13 @@ def side_by_side_fits(target_min: int, moved_min: int, available: int) -> bool:
     return available <= 0 or target_min + moved_min <= available
 
 
+def fit_size(size: tuple[int, int], area: tuple[int, int] | None) -> tuple[int, int]:
+    """A window size made no bigger than the screen's work area (``None`` when unknown)."""
+    if area is None or area[0] <= 0 or area[1] <= 0:
+        return size
+    return min(size[0], area[0]), min(size[1], area[1])
+
+
 def nearest(current: Rect, candidates: Iterable[tuple[T, Rect]], direction: Direction) -> T | None:
     """The candidate next to ``current`` in ``direction``.
 
