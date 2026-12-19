@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 - 2026-12-19
+
+- Quick buttons no longer make terminals wider: the row scrolls sideways, so terminals side by side can be
+  narrow again and the window no longer grows past the screen
+- A window restored bigger than the screen is made to fit it
+
 ## 1.5.0 - 2026-12-13
 
 - Quick buttons: emoji buttons at the bottom of every terminal that send prewritten text, with or without

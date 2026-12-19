@@ -387,3 +387,11 @@ def test_a_command_joins_the_open_window_last_in_reading_order(run: Any, tmp_pat
     assert right[:3] == [1, 0.5, top_right]
     assert right[3][0] == 0 and right[3][2:] == [bottom_right, result['command_pane']]
     assert other_tab == saved['layouts'][0][1]
+
+
+def test_quick_buttons_do_not_widen_the_terminals(run: Any) -> None:
+    result = run('narrow_panes')
+    assert result['buttons'] == [8, 8, 8]
+    # The row of buttons is far wider than a terminal has to be: it scrolls instead
+    assert result['bar_natural'] > 600
+    assert all(width < 250 for width in result['pane_min']), result['pane_min']

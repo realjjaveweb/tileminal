@@ -10,7 +10,7 @@ from tileminal._gi import Gdk, Gio, GLib, Gtk, Pango
 from tileminal.confirm import confirm_close
 from tileminal.dragging import PaneMover, widget_rect
 from tileminal.files import HOME
-from tileminal.geometry import Direction, nearest
+from tileminal.geometry import Direction, fit_size, nearest
 from tileminal.history import HistoryPopover
 from tileminal.i18n import _
 from tileminal.layout import Split, Tab, build_tree, replace_child
@@ -67,6 +67,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
             self._restore(data)
         else:
             self.add_tab(cwd=cwd, command=command)
+        self.normal_size = fit_size(self.normal_size, work_area())
         self.set_default_size(*self.normal_size)
         self.notebook.show()
         self.header.show_all()
@@ -538,3 +539,15 @@ class TerminalWindow(Gtk.ApplicationWindow):
             'activeTab': max(0, self.notebook.get_current_page()),
             'tabs': [tab.to_data() for tab in self.tabs() if tab.root is not None],
         }
+
+
+def work_area() -> tuple[int, int] | None:
+    """The size of the main screen without panels and docks, if GTK knows it."""
+    display = Gdk.Display.get_default()
+    if display is None:
+        return None
+    monitor = display.get_primary_monitor() or display.get_monitor(0)
+    if monitor is None:
+        return None
+    area = monitor.get_workarea()
+    return area.width, area.height
