@@ -38,9 +38,10 @@ URL_REGEX = r"(?:https?|ftp|file)://[^\s<>\"'`]*[^\s<>\"'`.,;:!?)\]}]"
 class PaneHeader(Gtk.EventBox):
     """Title row: "N: title", a rename arrow, and split, maximize and close buttons.
 
-    Clicking the title focuses the pane. Dragging it moves the pane within its tab; the drag is
-    tracked here instead of with GTK drag and drop: the header keeps the pointer until the button
-    is released, and the window works out which pane is under it.
+    Clicking the title focuses the pane. Dragging it moves the pane within its tab, or onto another
+    tab's label to move it to that tab; the drag is tracked here instead of with GTK drag and drop:
+    the header keeps the pointer until the button is released, and the window works out which pane
+    or tab label is under it.
     """
 
     def __init__(self, pane: Pane) -> None:
@@ -57,15 +58,22 @@ class PaneHeader(Gtk.EventBox):
         rename = Gio.SimpleAction.new('rename', None)
         rename.connect('activate', lambda _action, _param: pane.rename())
         actions.add_action(rename)
+        move = Gio.SimpleAction.new('move-to-tab', GLib.VariantType.new('s'))
+        move.connect('activate', lambda _action, target: pane.move_to_tab(target.unpack()))
+        actions.add_action(move)
         pane.insert_action_group('pane', actions)
         menu = Gio.Menu()
         menu.append(_('Rename…'), 'pane.rename')
+        # "Move to Tab", listing the other tabs of the window; made when the menu opens
+        self.move_menu = Gio.Menu()
+        menu.append_section(None, self.move_menu)
 
         box = Gtk.Box()
         self.add(box)
         self.label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, margin_start=6)
         self.label.get_style_context().add_class('title')
         self.arrow = arrow_button(menu)
+        self.arrow.connect('toggled', self.on_arrow_toggled)
         box.pack_start(self.label, False, False, 0)
         box.pack_start(self.arrow, False, False, 0)
 
@@ -86,6 +94,17 @@ class PaneHeader(Gtk.EventBox):
         self.connect('button-release-event', self.on_release)
         self.show_all()
         self.set_no_show_all(True)
+
+    def on_arrow_toggled(self, arrow: Gtk.MenuButton) -> None:
+        if arrow.get_active():
+            self.fill_move_menu()
+
+    def fill_move_menu(self) -> None:
+        window = self.pane.window
+        if window is None:
+            self.move_menu.remove_all()
+        else:
+            window.fill_move_menu(self.move_menu, self.pane.tab, 'pane.move-to-tab')
 
     def set_maximized(self, maximized: bool) -> None:
         icon = 'tileminal-restore-symbolic' if maximized else 'tileminal-maximize-symbolic'
@@ -113,8 +132,9 @@ class PaneHeader(Gtk.EventBox):
         if not self.dragging:
             threshold = Gtk.Settings.get_default().get_property('gtk-dnd-drag-threshold')
             moved = max(abs(event.x_root - self.press[0]), abs(event.y_root - self.press[1]))
+            # A pane can go next to another pane of its tab, or onto the label of another tab
             tab = self.pane.tab
-            if moved < threshold or tab is None or len(tab.panes()) < 2:
+            if moved < threshold or tab is None or (len(tab.panes()) < 2 and len(window.tabs()) < 2):
                 return True
             self.dragging = True
             self._set_cursor('grabbing')
@@ -372,6 +392,12 @@ class Pane(Gtk.Box):
         if pty is None or self.child_pid is None:
             return None
         return foreground_program(pty.get_fd(), self.child_pid)
+
+    def move_to_tab(self, tab_id: str) -> None:
+        """Move this terminal to the tab with ``tab_id`` in the same window."""
+        window = self.window
+        if window is not None:
+            window.move_pane_to_tab(self, window.tab_by_id(tab_id))
 
     def toggle_maximize(self) -> None:
         if self.window is not None:

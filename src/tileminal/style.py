@@ -36,6 +36,11 @@ button.tileminal-arrow { padding: 0 3px; min-width: 16px; min-height: 16px; }
 notebook tab button.tileminal-arrow,
 headerbar button.tileminal-arrow { padding: 0 2px; min-width: 16px; min-height: 16px; margin: 0; }
 notebook > header.top > tabs > tab { padding: 2px 8px; }
+/* The tab a dragged terminal would move to, marked like the drop zones over the terminals */
+.tileminal-tab-drop {
+    background-color: alpha(@theme_fg_color, 0.16);
+    box-shadow: inset 0 0 0 2px alpha(@theme_fg_color, 0.6);
+}
 notebook > header.top > tabs > tab:checked {
     box-shadow: inset 0 -3px mix(@theme_fg_color, @theme_bg_color, 0.45);
 }

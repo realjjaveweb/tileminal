@@ -47,7 +47,10 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91
 - **Split** a terminal with the two buttons at the top left, or Ctrl+Shift+E (right) and Ctrl+Shift+O (down).
   Each split terminal gets a small title bar with its own split, maximize and close buttons.
 - **Rearrange** by dragging a terminal's title bar onto another terminal. Drop it on an edge to put it on that
-  side, or in the middle to swap the two.
+  side, or in the middle to swap the two. Drop it on another tab's label to move it to that tab.
+- **Move to another tab** with Move to Tab in the little ⌄ menu of a terminal (that terminal) or of a tab (all
+  its terminals, after asking when there are several). They go to the right of the other tab's terminals and
+  keep running; a tab left without terminals closes.
 - **Rename** a tab or a terminal with the little ⌄ next to its title. Leave the name empty to go back to the
   terminal's own title.
 - **Search** text in a terminal with Ctrl+Shift+F or the magnifier button (in the window title bar, and in each

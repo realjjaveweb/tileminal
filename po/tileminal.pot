@@ -57,11 +57,11 @@ msgstr ""
 msgid "Cannot save to {path}: {error}"
 msgstr ""
 
-#: src/tileminal/confirm.py:27 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
+#: src/tileminal/confirm.py:40 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
 msgid "_Cancel"
 msgstr ""
 
-#: src/tileminal/confirm.py:19
+#: src/tileminal/confirm.py:20
 msgid "Still running: {programs}. Closing stops it."
 msgid_plural "Still running: {programs}. Closing stops them."
 msgstr[0] ""
@@ -105,71 +105,71 @@ msgstr ""
 msgid "Nothing closed yet"
 msgstr ""
 
-#: src/tileminal/pane.py:62 src/tileminal/window.py:78 src/tileminal/window.py:213
+#: src/tileminal/pane.py:66 src/tileminal/window.py:78 src/tileminal/window.py:216
 msgid "Rename…"
 msgstr ""
 
-#: src/tileminal/pane.py:72 src/tileminal/pane.py:93
+#: src/tileminal/pane.py:80 src/tileminal/pane.py:112
 msgid "Maximize"
 msgstr ""
 
-#: src/tileminal/pane.py:528
+#: src/tileminal/pane.py:554
 msgid "_Paste"
 msgstr ""
 
-#: src/tileminal/pane.py:529
+#: src/tileminal/pane.py:555
 msgid "_Search…"
 msgstr ""
 
-#: src/tileminal/pane.py:531
+#: src/tileminal/pane.py:557
 msgid "Split _Right"
 msgstr ""
 
-#: src/tileminal/pane.py:532
+#: src/tileminal/pane.py:558
 msgid "Split _Down"
 msgstr ""
 
-#: src/tileminal/pane.py:534
+#: src/tileminal/pane.py:560
 msgid "Close _Pane"
 msgstr ""
 
-#: src/tileminal/pane.py:74
+#: src/tileminal/pane.py:82
 msgid "Close"
 msgstr ""
 
-#: src/tileminal/pane.py:76
+#: src/tileminal/pane.py:84
 msgid "Split Down"
 msgstr ""
 
-#: src/tileminal/pane.py:78
+#: src/tileminal/pane.py:86
 msgid "Split Right"
 msgstr ""
 
-#: src/tileminal/pane.py:80 src/tileminal/window.py:133
+#: src/tileminal/pane.py:88 src/tileminal/window.py:133
 msgid "Search (Ctrl+Shift+F)"
 msgstr ""
 
-#: src/tileminal/pane.py:93
+#: src/tileminal/pane.py:112
 msgid "Restore"
 msgstr ""
 
-#: src/tileminal/pane.py:519
+#: src/tileminal/pane.py:545
 msgid "_Open Link"
 msgstr ""
 
-#: src/tileminal/pane.py:520
+#: src/tileminal/pane.py:546
 msgid "Copy _Link"
 msgstr ""
 
-#: src/tileminal/pane.py:523
+#: src/tileminal/pane.py:549
 msgid "_Copy"
 msgstr ""
 
-#: src/tileminal/pane.py:527
+#: src/tileminal/pane.py:553
 msgid "To copy, select text, then right-click it"
 msgstr ""
 
-#: src/tileminal/pane.py:502
+#: src/tileminal/pane.py:528
 msgid "Cannot open {link}: {error}"
 msgstr ""
 
@@ -345,23 +345,31 @@ msgstr ""
 msgid "Empty shows the terminal title"
 msgstr ""
 
-#: src/tileminal/window.py:221
+#: src/tileminal/window.py:326
+msgid "They keep running there, and this tab closes."
+msgstr ""
+
+#: src/tileminal/window.py:233
 msgid "Close Tab"
 msgstr ""
 
-#: src/tileminal/window.py:270
+#: src/tileminal/window.py:299
 msgid "Close this tab?"
 msgstr ""
 
-#: src/tileminal/window.py:270
+#: src/tileminal/window.py:299
 msgid "_Close Tab"
 msgstr ""
 
-#: src/tileminal/window.py:336
+#: src/tileminal/window.py:327
+msgid "_Move"
+msgstr ""
+
+#: src/tileminal/window.py:410
 msgid "Close this terminal?"
 msgstr ""
 
-#: src/tileminal/window.py:336
+#: src/tileminal/window.py:410
 msgid "_Close Terminal"
 msgstr ""
 
@@ -377,11 +385,21 @@ msgstr ""
 msgid "New Tab (Ctrl+Shift+T)"
 msgstr ""
 
-#: src/tileminal/window.py:528
+#: src/tileminal/window.py:282
+msgid "Move to Tab"
+msgstr ""
+
+#: src/tileminal/window.py:323
+msgid "Move {count} terminal to “{tab}”?"
+msgid_plural "Move all {count} terminals to “{tab}”?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/tileminal/window.py:602
 msgid "Close this window?"
 msgstr ""
 
-#: src/tileminal/window.py:528
+#: src/tileminal/window.py:602
 msgid "_Close Window"
 msgstr ""
 
