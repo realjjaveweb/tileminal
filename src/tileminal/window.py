@@ -542,12 +542,15 @@ class TerminalWindow(Gtk.ApplicationWindow):
 
 
 def work_area() -> tuple[int, int] | None:
-    """The size of the main screen without panels and docks, if GTK knows it."""
+    """The largest work area (screen without panels and docks) of all monitors, if GTK knows any.
+
+    The window may open on any monitor and GTK does not say which before it is shown, so a size
+    that fits the biggest one is kept as it is.
+    """
     display = Gdk.Display.get_default()
     if display is None:
         return None
-    monitor = display.get_primary_monitor() or display.get_monitor(0)
-    if monitor is None:
+    areas = [display.get_monitor(i).get_workarea() for i in range(display.get_n_monitors())]
+    if not areas:
         return None
-    area = monitor.get_workarea()
-    return area.width, area.height
+    return max(area.width for area in areas), max(area.height for area in areas)
