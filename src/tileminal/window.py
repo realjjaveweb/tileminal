@@ -7,13 +7,13 @@ from typing import TYPE_CHECKING, Any, cast
 
 from tileminal import APP_NAME
 from tileminal._gi import Gdk, Gio, GLib, Gtk, Pango
-from tileminal.confirm import confirm_close
+from tileminal.confirm import ask, confirm_close
 from tileminal.dragging import PaneMover, widget_rect
 from tileminal.files import HOME
-from tileminal.geometry import Direction, nearest
+from tileminal.geometry import Direction, fit_size, nearest, side_by_side_fits
 from tileminal.history import HistoryPopover
-from tileminal.i18n import _
-from tileminal.layout import Split, Tab, build_tree, replace_child
+from tileminal.i18n import _, ngettext
+from tileminal.layout import Split, Tab, build_tree, freeze_ratios, replace_child, take_out
 from tileminal.model import ACTIVE_PANE_KEY, AUTO_TAB_NAME, Node
 from tileminal.pane import Pane
 from tileminal.session_files import open_session_file, save_session_file
@@ -67,6 +67,7 @@ class TerminalWindow(Gtk.ApplicationWindow):
             self._restore(data)
         else:
             self.add_tab(cwd=cwd, command=command)
+        self.normal_size = fit_size(self.normal_size, work_area())
         self.set_default_size(*self.normal_size)
         self.notebook.show()
         self.header.show_all()
@@ -209,9 +210,21 @@ class TerminalWindow(Gtk.ApplicationWindow):
         rename = Gio.SimpleAction.new('rename', None)
         rename.connect('activate', lambda _action, _param: self.rename_tab(tab))
         actions.add_action(rename)
+        move = Gio.SimpleAction.new('move-to-tab', GLib.VariantType.new('s'))
+        move.connect('activate', lambda _action, target: self.request_move_tab(tab, self.tab_by_id(target.unpack())))
+        actions.add_action(move)
         menu = Gio.Menu()
         menu.append(_('Rename…'), 'tab.rename')
+        move_menu = tab.move_menu = Gio.Menu()
+        menu.append_section(None, move_menu)
         tab.arrow = arrow_button(menu)
+
+        # The other tabs and their names change, so the list is made when the menu opens
+        def opened(arrow: Gtk.MenuButton) -> None:
+            if arrow.get_active():
+                self.fill_move_menu(move_menu, tab)
+
+        tab.arrow.connect('toggled', opened)
 
         title = Gtk.Box(spacing=2)
         title.pack_start(tab.label, False, False, 0)
@@ -252,6 +265,23 @@ class TerminalWindow(Gtk.ApplicationWindow):
         placeholder = pane.title() if pane else ''
         rename_popover(anchor, tab.custom_name(), placeholder, accept, lambda: GLib.idle_add(self.focus_active))
 
+    def tab_by_id(self, tab_id: str) -> Tab | None:
+        return next((tab for tab in self.tabs() if tab.uuid == tab_id), None)
+
+    def fill_move_menu(self, section: Gio.Menu, source: Tab | None, action: str = 'tab.move-to-tab') -> None:
+        """Fill ``section`` with a "Move to Tab" submenu listing the tabs other than ``source``, each activating
+        ``action`` with the tab's id; left empty when there is no other tab."""
+        section.remove_all()
+        targets = Gio.Menu()
+        for tab in self.tabs():
+            if tab is not source:
+                # Menu labels take underscores for mnemonics; a doubled one shows as it is
+                item = Gio.MenuItem.new(tab.title().replace('_', '__'), None)
+                item.set_action_and_target_value(action, GLib.Variant('s', tab.uuid))
+                targets.append_item(item)
+        if targets.get_n_items():
+            section.append_submenu(_('Move to Tab'), targets)
+
     def running_programs(self, panes: list[Pane] | None = None) -> list[str]:
         """The programs running in ``panes`` (all of the window by default), other than their shells."""
         found = (pane.running_program() for pane in (panes if panes is not None else self.panes()))
@@ -284,6 +314,58 @@ class TerminalWindow(Gtk.ApplicationWindow):
             return
         self.app.schedule_save()
         GLib.idle_add(self.focus_active)
+
+    def request_move_tab(self, source: Tab, target: Tab | None) -> None:
+        """Move all terminals of ``source`` into ``target`` for the user: asks first when there are several."""
+        count = len(source.panes())
+        if target is None or count < 2:
+            self.move_tab_to_tab(source, target)
+            return
+        question = ngettext(
+            'Move {count} terminal to “{tab}”?', 'Move all {count} terminals to “{tab}”?', count
+        ).format(count=count, tab=target.title())
+        detail = _('They keep running there, and this tab closes.')
+        ask(self, question, detail, _('_Move'), lambda: self.move_tab_to_tab(source, target))
+
+    def move_tab_to_tab(self, source: Tab, target: Tab | None) -> None:
+        """Move the layout of ``source`` next to ``target``'s (below it when there is no room); ``source`` closes."""
+        root = source.root
+        if target is None or root is None or self.notebook.page_num(source) < 0:
+            return
+        self._move_to_tab(root, source, target, source.focused_pane())
+
+    def move_pane_to_tab(self, pane: Pane, target: Tab | None) -> None:
+        """Move one terminal next to ``target``'s layout (below it when there is no room); an emptied tab closes."""
+        source = pane.tab
+        if target is None or source is None or self.notebook.page_num(source) < 0:
+            return
+        self._move_to_tab(pane, source, target, pane)
+
+    def _move_to_tab(self, moved: Gtk.Widget, source: Tab, target: Tab, focus: Pane | None) -> None:
+        # The terminals are moved, not restarted: their programs keep running
+        if source is target or self.notebook.page_num(target) < 0 or target.root is None:
+            return
+        self.unmaximize(source)
+        self.unmaximize(target)
+        freeze_ratios(moved)
+        freeze_ratios(target.root)
+        old = target.root
+        # Next to the target's terminals when there is room, otherwise below them, so a move never
+        # makes the window wider than it is
+        fits = side_by_side_fits(
+            old.get_preferred_width().minimum_width,
+            moved.get_preferred_width().minimum_width,
+            self.notebook.get_allocated_width(),
+        )
+        take_out(moved)
+        replace_child(target, old, lambda: Split(HORIZONTAL if fits else VERTICAL, old, moved))
+        if source.root is None:
+            self.close_tab(source, remember=False)
+        target.active_pane = focus
+        self.notebook.set_current_page(self.notebook.page_num(target))
+        self.update_indicators()
+        GLib.idle_add(self.focus_active)
+        self.app.schedule_save()
 
     def move_tab(self, step: int) -> None:
         tab, count = self.current_tab(), self.notebook.get_n_pages()
@@ -538,3 +620,18 @@ class TerminalWindow(Gtk.ApplicationWindow):
             'activeTab': max(0, self.notebook.get_current_page()),
             'tabs': [tab.to_data() for tab in self.tabs() if tab.root is not None],
         }
+
+
+def work_area() -> tuple[int, int] | None:
+    """The largest work area (screen without panels and docks) of all monitors, if GTK knows any.
+
+    The window may open on any monitor and GTK does not say which before it is shown, so a size
+    that fits the biggest one is kept as it is.
+    """
+    display = Gdk.Display.get_default()
+    if display is None:
+        return None
+    areas = [display.get_monitor(i).get_workarea() for i in range(display.get_n_monitors())]
+    if not areas:
+        return None
+    return max(area.width for area in areas), max(area.height for area in areas)

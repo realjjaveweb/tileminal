@@ -57,11 +57,11 @@ msgstr ""
 msgid "Cannot save to {path}: {error}"
 msgstr ""
 
-#: src/tileminal/confirm.py:27 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
+#: src/tileminal/confirm.py:40 src/tileminal/session_files.py:22 src/tileminal/session_files.py:52
 msgid "_Cancel"
 msgstr ""
 
-#: src/tileminal/confirm.py:19
+#: src/tileminal/confirm.py:20
 msgid "Still running: {programs}. Closing stops it."
 msgid_plural "Still running: {programs}. Closing stops them."
 msgstr[0] ""
@@ -93,7 +93,7 @@ msgid_plural "Window, {count} tabs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tileminal/history.py:57 src/tileminal/window.py:128 src/tileminal/window.py:104
+#: src/tileminal/history.py:57 src/tileminal/window.py:129 src/tileminal/window.py:105
 msgid "Recently Closed"
 msgstr ""
 
@@ -105,145 +105,145 @@ msgstr ""
 msgid "Nothing closed yet"
 msgstr ""
 
-#: src/tileminal/pane.py:62 src/tileminal/window.py:78 src/tileminal/window.py:213
+#: src/tileminal/pane.py:66 src/tileminal/window.py:79 src/tileminal/window.py:217
 msgid "Rename…"
 msgstr ""
 
-#: src/tileminal/pane.py:72 src/tileminal/pane.py:93
+#: src/tileminal/pane.py:80 src/tileminal/pane.py:112
 msgid "Maximize"
 msgstr ""
 
-#: src/tileminal/pane.py:528
+#: src/tileminal/pane.py:554
 msgid "_Paste"
 msgstr ""
 
-#: src/tileminal/pane.py:529
+#: src/tileminal/pane.py:555
 msgid "_Search…"
 msgstr ""
 
-#: src/tileminal/pane.py:531
+#: src/tileminal/pane.py:557
 msgid "Split _Right"
 msgstr ""
 
-#: src/tileminal/pane.py:532
+#: src/tileminal/pane.py:558
 msgid "Split _Down"
 msgstr ""
 
-#: src/tileminal/pane.py:534
+#: src/tileminal/pane.py:560
 msgid "Close _Pane"
 msgstr ""
 
-#: src/tileminal/pane.py:74
+#: src/tileminal/pane.py:82
 msgid "Close"
 msgstr ""
 
-#: src/tileminal/pane.py:76
+#: src/tileminal/pane.py:84
 msgid "Split Down"
 msgstr ""
 
-#: src/tileminal/pane.py:78
+#: src/tileminal/pane.py:86
 msgid "Split Right"
 msgstr ""
 
-#: src/tileminal/pane.py:80 src/tileminal/window.py:133
+#: src/tileminal/pane.py:88 src/tileminal/window.py:134
 msgid "Search (Ctrl+Shift+F)"
 msgstr ""
 
-#: src/tileminal/pane.py:93
+#: src/tileminal/pane.py:112
 msgid "Restore"
 msgstr ""
 
-#: src/tileminal/pane.py:519
+#: src/tileminal/pane.py:545
 msgid "_Open Link"
 msgstr ""
 
-#: src/tileminal/pane.py:520
+#: src/tileminal/pane.py:546
 msgid "Copy _Link"
 msgstr ""
 
-#: src/tileminal/pane.py:523
+#: src/tileminal/pane.py:549
 msgid "_Copy"
 msgstr ""
 
-#: src/tileminal/pane.py:527
+#: src/tileminal/pane.py:553
 msgid "To copy, select text, then right-click it"
 msgstr ""
 
-#: src/tileminal/pane.py:502
+#: src/tileminal/pane.py:528
 msgid "Cannot open {link}: {error}"
 msgstr ""
 
-#: src/tileminal/quickbar.py:50
+#: src/tileminal/quickbar.py:68
 msgid "Emoji"
 msgstr ""
 
-#: src/tileminal/quickbar.py:52
+#: src/tileminal/quickbar.py:70
 msgid "Label (optional)"
 msgstr ""
 
-#: src/tileminal/quickbar.py:63
+#: src/tileminal/quickbar.py:81
 msgid "The text the button sends to the terminal"
 msgstr ""
 
-#: src/tileminal/quickbar.py:69
+#: src/tileminal/quickbar.py:87
 msgid "Send it right away, as if Enter was pressed after the text"
 msgstr ""
 
-#: src/tileminal/quickbar.py:132
+#: src/tileminal/quickbar.py:150
 msgid "_Close"
 msgstr ""
 
-#: src/tileminal/quickbar.py:133 src/tileminal/session_files.py:52
+#: src/tileminal/quickbar.py:151 src/tileminal/session_files.py:52
 msgid "_Save"
 msgstr ""
 
-#: src/tileminal/quickbar.py:134
+#: src/tileminal/quickbar.py:152
 msgid "Show the finished buttons in the terminals"
 msgstr ""
 
-#: src/tileminal/quickbar.py:164
+#: src/tileminal/quickbar.py:182
 msgid "Go back to the buttons the terminals show"
 msgstr ""
 
-#: src/tileminal/quickbar.py:262
+#: src/tileminal/quickbar.py:280
 msgid "Saved. The button marked in red stays a draft here until it has an emoji or a label, and its text."
 msgid_plural "Saved. The buttons marked in red stay drafts here until they have an emoji or a label, and their text."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tileminal/quickbar.py:68
+#: src/tileminal/quickbar.py:86
 msgid "Press Enter"
 msgstr ""
 
-#: src/tileminal/quickbar.py:74
+#: src/tileminal/quickbar.py:92
 msgid "Move up"
 msgstr ""
 
-#: src/tileminal/quickbar.py:74
+#: src/tileminal/quickbar.py:92
 msgid "Move down"
 msgstr ""
 
-#: src/tileminal/quickbar.py:74
+#: src/tileminal/quickbar.py:92
 msgid "Remove"
 msgstr ""
 
-#: src/tileminal/quickbar.py:125
+#: src/tileminal/quickbar.py:143
 msgid "Quick Buttons"
 msgstr ""
 
-#: src/tileminal/quickbar.py:142
+#: src/tileminal/quickbar.py:160
 msgid "Buttons at the bottom of every terminal that send prewritten text to it, e.g. a prompt to an agent session. Each needs an emoji or a label, and the text to send. Your edits are kept until you save them to the terminals."
 msgstr ""
 
-#: src/tileminal/quickbar.py:153
+#: src/tileminal/quickbar.py:171
 msgid "No buttons yet"
 msgstr ""
 
-#: src/tileminal/quickbar.py:161
+#: src/tileminal/quickbar.py:179
 msgid "_Add Button"
 msgstr ""
 
-#: src/tileminal/quickbar.py:163
+#: src/tileminal/quickbar.py:181
 msgid "_Discard Changes"
 msgstr ""
 
@@ -345,90 +345,108 @@ msgstr ""
 msgid "Empty shows the terminal title"
 msgstr ""
 
-#: src/tileminal/window.py:221
+#: src/tileminal/window.py:327
+msgid "They keep running there, and this tab closes."
+msgstr ""
+
+#: src/tileminal/window.py:234
 msgid "Close Tab"
 msgstr ""
 
-#: src/tileminal/window.py:270
+#: src/tileminal/window.py:300
 msgid "Close this tab?"
 msgstr ""
 
-#: src/tileminal/window.py:270
+#: src/tileminal/window.py:300
 msgid "_Close Tab"
 msgstr ""
 
-#: src/tileminal/window.py:336
+#: src/tileminal/window.py:328
+msgid "_Move"
+msgstr ""
+
+#: src/tileminal/window.py:418
 msgid "Close this terminal?"
 msgstr ""
 
-#: src/tileminal/window.py:336
+#: src/tileminal/window.py:418
 msgid "_Close Terminal"
 msgstr ""
 
-#: src/tileminal/window.py:91
+#: src/tileminal/window.py:92
 msgid "Split Right (Ctrl+Shift+E)"
 msgstr ""
 
-#: src/tileminal/window.py:92
+#: src/tileminal/window.py:93
 msgid "Split Down (Ctrl+Shift+O)"
 msgstr ""
 
-#: src/tileminal/window.py:93
+#: src/tileminal/window.py:94
 msgid "New Tab (Ctrl+Shift+T)"
 msgstr ""
 
-#: src/tileminal/window.py:528
+#: src/tileminal/window.py:283
+msgid "Move to Tab"
+msgstr ""
+
+#: src/tileminal/window.py:324
+msgid "Move {count} terminal to “{tab}”?"
+msgid_plural "Move all {count} terminals to “{tab}”?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/tileminal/window.py:610
 msgid "Close this window?"
 msgstr ""
 
-#: src/tileminal/window.py:528
+#: src/tileminal/window.py:610
 msgid "_Close Window"
 msgstr ""
 
-#: src/tileminal/window.py:104
+#: src/tileminal/window.py:105
 msgid "New Window"
 msgstr ""
 
-#: src/tileminal/window.py:106
+#: src/tileminal/window.py:107
 msgid "Open Tilix Session…"
 msgstr ""
 
-#: src/tileminal/window.py:107
+#: src/tileminal/window.py:108
 msgid "Save Tab as Tilix Session…"
 msgstr ""
 
-#: src/tileminal/window.py:109
+#: src/tileminal/window.py:110
 msgid "Search…"
 msgstr ""
 
-#: src/tileminal/window.py:110
+#: src/tileminal/window.py:111
 msgid "Zoom In"
 msgstr ""
 
-#: src/tileminal/window.py:110
+#: src/tileminal/window.py:111
 msgid "Zoom Out"
 msgstr ""
 
-#: src/tileminal/window.py:110
+#: src/tileminal/window.py:111
 msgid "Normal Size"
 msgstr ""
 
-#: src/tileminal/window.py:112
+#: src/tileminal/window.py:113
 msgid "Quick Buttons…"
 msgstr ""
 
-#: src/tileminal/window.py:113
+#: src/tileminal/window.py:114
 msgid "Open Config File"
 msgstr ""
 
-#: src/tileminal/window.py:114
+#: src/tileminal/window.py:115
 msgid "Reload Config"
 msgstr ""
 
-#: src/tileminal/window.py:116
+#: src/tileminal/window.py:117
 msgid "About Tileminal"
 msgstr ""
 
-#: src/tileminal/window.py:117
+#: src/tileminal/window.py:118
 msgid "Quit All"
 msgstr ""

@@ -178,6 +178,55 @@ def test_dragging_panes(run: Any) -> None:
     assert result['title_click_focuses'] is True
 
 
+def test_moving_a_terminal_to_another_tab(run: Any) -> None:
+    result = run('move_pane_to_tab')
+    assert result['offered']
+    # Next to the other tab's terminal, on the right, with its shell still running; that tab is shown
+    assert result['counts'] == [1, 2]
+    assert result['order'] and result['same_shell']
+    assert result['shown'] == [True, True]
+    # Moving the last terminal of a tab closes the tab, without putting it in Recently Closed
+    assert result['last_moved'] == [True, True]
+    assert result['single_tab_offers'] == []
+    assert result['shells'] == [True, True, True]
+    assert result['closed'] == []
+
+
+def test_moving_a_tab_into_another_tab(run: Any) -> None:
+    result = run('move_tab_to_tab')
+    assert result['offered']
+    # A single terminal moves without asking
+    assert result['single_asked'] is None
+    assert result['single_moved'] == [True, [2, 2]]
+    # Several are moved only once agreed
+    assert result['several_asked'] == {
+        'text': 'Move all 2 terminals to “Target”?',
+        'detail': 'They keep running there, and this tab closes.',
+    }
+    assert result['cancelled'] == [True, [2, 2]]
+    assert result['agreed']
+    assert result['several_moved'] == [True, [4], True]
+    assert result['same_shells']
+    # Each moved tab goes to the right of the whole layout, keeping its own splits and their ratios
+    (tab,) = result['layouts'][0]
+    assert tab[:2] == [0, 0.5]
+    assert tab[2][:2] == [0, 0.5] and isinstance(tab[2][2], str) and isinstance(tab[2][3], str)
+    assert tab[3][:2] == [0, 0.45] and isinstance(tab[3][2], str) and isinstance(tab[3][3], str)
+
+
+def test_dragging_a_terminal_onto_another_tab(run: Any) -> None:
+    result = run('drag_pane_to_tab')
+    # Its own tab's label is not a target
+    assert result['own_tab_highlight'] == [False, False]
+    assert result['own_tab_unchanged']
+    # Over another tab's label, that label lights up; dropped there, the terminal moves with its shell
+    assert result['highlight'] == [False, True]
+    assert result['after'] == [False, False]
+    assert result['counts'] == [1, 2]
+    assert result['moved'] == [True, True, True]
+    assert result['left_stays']
+
+
 def test_shortcuts(run: Any) -> None:
     result = run('shortcuts')
     assert result['split'] == [True, True, [3]]
@@ -387,3 +436,19 @@ def test_a_command_joins_the_open_window_last_in_reading_order(run: Any, tmp_pat
     assert right[:3] == [1, 0.5, top_right]
     assert right[3][0] == 0 and right[3][2:] == [bottom_right, result['command_pane']]
     assert other_tab == saved['layouts'][0][1]
+
+
+def test_moved_terminals_go_below_when_side_by_side_does_not_fit(run: Any) -> None:
+    result = run('move_wide_tab')
+    assert result['counts'] == [6]
+    assert result['vertical']
+    assert not result['wider']
+
+
+def test_quick_buttons_do_not_widen_the_terminals(run: Any) -> None:
+    result = run('narrow_panes')
+    assert result['buttons'] == [8, 8, 8]
+    # The buttons together are far wider than a terminal has to be: they wrap instead
+    assert result['buttons_width'] > 600
+    assert result['lines_narrow'] > 2 * result['lines_wide']
+    assert all(width < 250 for width in result['pane_min']), result['pane_min']
