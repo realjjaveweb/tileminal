@@ -173,77 +173,77 @@ msgstr ""
 msgid "Cannot open {link}: {error}"
 msgstr ""
 
-#: src/tileminal/quickbar.py:66
+#: src/tileminal/quickbar.py:68
 msgid "Emoji"
 msgstr ""
 
-#: src/tileminal/quickbar.py:68
+#: src/tileminal/quickbar.py:70
 msgid "Label (optional)"
 msgstr ""
 
-#: src/tileminal/quickbar.py:79
+#: src/tileminal/quickbar.py:81
 msgid "The text the button sends to the terminal"
 msgstr ""
 
-#: src/tileminal/quickbar.py:85
+#: src/tileminal/quickbar.py:87
 msgid "Send it right away, as if Enter was pressed after the text"
 msgstr ""
 
-#: src/tileminal/quickbar.py:148
+#: src/tileminal/quickbar.py:150
 msgid "_Close"
 msgstr ""
 
-#: src/tileminal/quickbar.py:149 src/tileminal/session_files.py:52
+#: src/tileminal/quickbar.py:151 src/tileminal/session_files.py:52
 msgid "_Save"
 msgstr ""
 
-#: src/tileminal/quickbar.py:150
+#: src/tileminal/quickbar.py:152
 msgid "Show the finished buttons in the terminals"
 msgstr ""
 
-#: src/tileminal/quickbar.py:180
+#: src/tileminal/quickbar.py:182
 msgid "Go back to the buttons the terminals show"
 msgstr ""
 
-#: src/tileminal/quickbar.py:278
+#: src/tileminal/quickbar.py:280
 msgid "Saved. The button marked in red stays a draft here until it has an emoji or a label, and its text."
 msgid_plural "Saved. The buttons marked in red stay drafts here until they have an emoji or a label, and their text."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tileminal/quickbar.py:84
+#: src/tileminal/quickbar.py:86
 msgid "Press Enter"
 msgstr ""
 
-#: src/tileminal/quickbar.py:90
+#: src/tileminal/quickbar.py:92
 msgid "Move up"
 msgstr ""
 
-#: src/tileminal/quickbar.py:90
+#: src/tileminal/quickbar.py:92
 msgid "Move down"
 msgstr ""
 
-#: src/tileminal/quickbar.py:90
+#: src/tileminal/quickbar.py:92
 msgid "Remove"
 msgstr ""
 
-#: src/tileminal/quickbar.py:141
+#: src/tileminal/quickbar.py:143
 msgid "Quick Buttons"
 msgstr ""
 
-#: src/tileminal/quickbar.py:158
+#: src/tileminal/quickbar.py:160
 msgid "Buttons at the bottom of every terminal that send prewritten text to it, e.g. a prompt to an agent session. Each needs an emoji or a label, and the text to send. Your edits are kept until you save them to the terminals."
 msgstr ""
 
-#: src/tileminal/quickbar.py:169
+#: src/tileminal/quickbar.py:171
 msgid "No buttons yet"
 msgstr ""
 
-#: src/tileminal/quickbar.py:177
+#: src/tileminal/quickbar.py:179
 msgid "_Add Button"
 msgstr ""
 
-#: src/tileminal/quickbar.py:179
+#: src/tileminal/quickbar.py:181
 msgid "_Discard Changes"
 msgstr ""
 

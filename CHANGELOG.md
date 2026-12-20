@@ -5,8 +5,8 @@
 - Move to Tab: move a terminal, or all terminals of a tab, into another tab from the ⌄ menu of the terminal or
   the tab, or by dropping a terminal's title bar on another tab's label; the terminals keep running, a tab left
   empty closes, and moving a tab with several terminals asks first
-- Quick buttons no longer make terminals wider: the row scrolls sideways, so terminals side by side can be
-  narrow again and the window no longer grows past the screen
+- Quick buttons no longer make terminals wider: they wrap onto more lines when there is no room, so
+  terminals side by side can be narrow again and the window no longer grows past the screen
 - A window restored bigger than the largest screen is made to fit it
 
 ## 1.5.0 - 2026-12-13

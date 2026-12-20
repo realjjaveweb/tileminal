@@ -448,6 +448,7 @@ def test_moved_terminals_go_below_when_side_by_side_does_not_fit(run: Any) -> No
 def test_quick_buttons_do_not_widen_the_terminals(run: Any) -> None:
     result = run('narrow_panes')
     assert result['buttons'] == [8, 8, 8]
-    # The row of buttons is far wider than a terminal has to be: it scrolls instead
-    assert result['bar_natural'] > 600
+    # The buttons together are far wider than a terminal has to be: they wrap instead
+    assert result['buttons_width'] > 600
+    assert result['lines_narrow'] > 2 * result['lines_wide']
     assert all(width < 250 for width in result['pane_min']), result['pane_min']

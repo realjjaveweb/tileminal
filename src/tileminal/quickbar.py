@@ -12,44 +12,46 @@ from tileminal.quick_buttons import QuickButton, is_blank, is_ready
 logger = logging.getLogger(__name__)
 
 
-class QuickBar(Gtk.ScrolledWindow):
+class QuickBar(Gtk.FlowBox):
     """A row of quick buttons; hidden while there are none.
 
-    The row scrolls sideways instead of making the terminal wider: a box asks for the width of all
-    its buttons, and with several terminals side by side that could push the window past the screen.
+    The buttons wrap onto more lines when the terminal is too narrow for them in one, so every button
+    stays visible and the terminal never has to be wider than its widest button.
     """
 
     def __init__(self, on_click: Callable[[QuickButton], object]) -> None:
         super().__init__(
-            hscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
-            vscrollbar_policy=Gtk.PolicyType.NEVER,
-            propagate_natural_height=True,
+            selection_mode=Gtk.SelectionMode.NONE,
+            homogeneous=False,
+            min_children_per_line=1,
+            max_children_per_line=1000,
+            column_spacing=2,
+            row_spacing=0,
             no_show_all=True,
         )
         self.get_style_context().add_class('tileminal-quick-bar')
-        self.row = Gtk.Box(spacing=2)
-        self.row.show()
-        self.add(self.row)
-        self.get_child().show()
         self.on_click = on_click
         self.buttons: list[QuickButton] = []
 
     def button_widgets(self) -> list[Gtk.Button]:
-        return list(self.row.get_children())
+        return [child.get_child() for child in self.get_children()]
 
     def set_buttons(self, buttons: list[QuickButton]) -> None:
-        if buttons == self.buttons and self.row.get_children():
+        if buttons == self.buttons and self.get_children():
             return
         self.buttons = list(buttons)
-        for child in self.row.get_children():
+        for child in self.get_children():
             child.destroy()
         for each in self.buttons:
             text = ' '.join(part for part in (each.icon, each.label) if part)
             button = Gtk.Button(label=text, relief=Gtk.ReliefStyle.NONE, focus_on_click=False)
             button.set_tooltip_text(each.tooltip())
             button.connect('clicked', lambda _button, quick=each: self.on_click(quick))
-            button.show()
-            self.row.pack_start(button, False, False, 0)
+            # The flow box's own cell would otherwise take keyboard focus and a highlight of its own
+            child = Gtk.FlowBoxChild(can_focus=False)
+            child.add(button)
+            child.show_all()
+            self.add(child)
         self.set_visible(bool(self.buttons))
 
 

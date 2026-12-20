@@ -419,7 +419,12 @@ def narrow_panes(app: Application) -> Iterator[Wait]:
     report(
         buttons=[len(each.quick_bar.button_widgets()) for each in panes(window)],
         pane_min=[each.get_preferred_width().minimum_width for each in panes(window)],
-        bar_natural=panes(window)[0].quick_bar.row.get_preferred_width().natural_width,
+        buttons_width=sum(
+            button.get_preferred_width().natural_width for button in panes(window)[0].quick_bar.button_widgets()
+        ),
+        # Every button stays visible: a narrow bar takes more lines instead
+        lines_wide=panes(window)[0].quick_bar.get_preferred_height_for_width(2000).natural_height,
+        lines_narrow=panes(window)[0].quick_bar.get_preferred_height_for_width(250).natural_height,
     )
     logout(app)
 
