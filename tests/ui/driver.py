@@ -20,9 +20,9 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 
-from tileminal._gi import Gdk, GLib, Gtk, Vte  # noqa: E402
+from tileminal._gi import Gdk, Gio, GLib, Gtk, Vte  # noqa: E402
 from tileminal.app import Application  # noqa: E402
-from tileminal.layout import Split, build_tree  # noqa: E402
+from tileminal.layout import Split, Tab, build_tree  # noqa: E402
 from tileminal.pane import Pane  # noqa: E402
 from tileminal.quick_buttons import QuickButton  # noqa: E402
 from tileminal.quickbar import QuickButtonsDialog  # noqa: E402
@@ -288,7 +288,7 @@ def quick_button_drafts(app: Application) -> Iterator[Wait]:
         'open_after_save': quick_dialog() is dialog,
         'message': dialog.message.get_text(),
         'marked': [row.text_frame.get_style_context().has_class('tileminal-missing') for row in dialog.row_list()],
-        'bar': [button.get_label() for button in pane.quick_bar.get_children()],
+        'bar': [button.get_label() for button in pane.quick_bar.button_widgets()],
     }
     # Closing keeps the unfinished button for next time
     dialog.response(Gtk.ResponseType.CLOSE)
@@ -301,7 +301,7 @@ def quick_button_drafts(app: Application) -> Iterator[Wait]:
     dialog.row_list()[1].text.get_buffer().set_text('run the tests')
     dialog.response(Gtk.ResponseType.OK)
     results['closed_when_done'] = quick_dialog() is None
-    results['bar_done'] = [button.get_label() for button in pane.quick_bar.get_children()]
+    results['bar_done'] = [button.get_label() for button in pane.quick_bar.button_widgets()]
     results['draft_left'] = app.quick_draft_path().exists()
     # Edits closed without saving come back; Discard Changes goes back to what the terminals show
     app.activate_action('quick-buttons', None)
@@ -389,7 +389,7 @@ def quick_buttons(app: Application) -> Iterator[Wait]:
         hidden_at_first=hidden_at_first,
         dialog_closed=dialog not in Gtk.Window.list_toplevels(),
         stored=json.loads(app.config.path.read_text())['quick_buttons'],
-        bars=[[button.get_label() for button in each.quick_bar.get_children()] for each in panes(window)],
+        bars=[[button.get_label() for button in each.quick_bar.button_widgets()] for each in panes(window)],
         shown=[each.quick_bar.get_visible() for each in panes(window)],
     )
     # The program turns on bracketed paste and shows what it receives, made visible by cat -v; it only
@@ -400,9 +400,32 @@ def quick_buttons(app: Application) -> Iterator[Wait]:
         return str(pane.term.get_text_format(Vte.Format.TEXT))
 
     yield Wait('the program to start', lambda: 'READY' in text())
-    pane.quick_bar.get_children()[0].clicked()
+    pane.quick_bar.button_widgets()[0].clicked()
     yield Wait('the text and Enter to reach the program', lambda: text().count('go on') >= 2)
     report(received=[line.strip() for line in text().splitlines() if 'go on' in line])
+    logout(app)
+
+
+@scenario
+def narrow_panes(app: Application) -> Iterator[Wait]:
+    """Many quick buttons do not make a terminal, or a row of terminals, any wider."""
+    window = first(app)
+    buttons = [{'icon': '🚀', 'label': f'A long label {n}', 'text': 'x'} for n in range(8)]
+    app.config.save_value('quick_buttons', buttons)
+    app.reload_config()
+    for _ in range(2):
+        window.split(panes(window)[-1], Gtk.Orientation.HORIZONTAL)
+    yield Wait('the bars to show', lambda: all(each.quick_bar.get_visible() for each in panes(window)))
+    report(
+        buttons=[len(each.quick_bar.button_widgets()) for each in panes(window)],
+        pane_min=[each.get_preferred_width().minimum_width for each in panes(window)],
+        buttons_width=sum(
+            button.get_preferred_width().natural_width for button in panes(window)[0].quick_bar.button_widgets()
+        ),
+        # Every button stays visible: a narrow bar takes more lines instead
+        lines_wide=panes(window)[0].quick_bar.get_preferred_height_for_width(2000).natural_height,
+        lines_narrow=panes(window)[0].quick_bar.get_preferred_height_for_width(250).natural_height,
+    )
     logout(app)
 
 
@@ -559,15 +582,22 @@ def button_event(kind: Gdk.EventType, widget: Gtk.Widget, window: TerminalWindow
 
 def drag(window: TerminalWindow, source: Pane, target: Pane, fraction_x: float, fraction_y: float) -> None:
     """Press on the source's title row, move over the target, release - like a user would."""
-    header = source.header
-    start_x, start_y = header.translate_coordinates(window, 20, 5)
     left, top = target.body.translate_coordinates(window, 0, 0)
     x = int(left + target.body.get_allocated_width() * fraction_x)
     y = int(top + target.body.get_allocated_height() * fraction_y)
+    drag_to(window, source, x, y)
+
+
+def drag_to(window: TerminalWindow, source: Pane, x: int, y: int, while_over: Callable[[], Any] = lambda: None) -> Any:
+    """Drag the source's title row to a window point; what ``while_over`` sees just before the release."""
+    header = source.header
+    start_x, start_y = header.translate_coordinates(window, 20, 5)
     header.on_press(header, button_event(Gdk.EventType.BUTTON_PRESS, header, window, start_x, start_y))
     header.on_motion(header, button_event(Gdk.EventType.MOTION_NOTIFY, header, window, (start_x + x) // 2, y))
     header.on_motion(header, button_event(Gdk.EventType.MOTION_NOTIFY, header, window, x, y))
+    seen = while_over()
     header.on_release(header, button_event(Gdk.EventType.BUTTON_RELEASE, header, window, x, y))
+    return seen
 
 
 @scenario
@@ -596,6 +626,187 @@ def drag_panes(app: Application) -> Iterator[Wait]:
     tab = window.current_tab()
     assert tab is not None
     report(title_click_focuses=tab.active_pane is panes(window)[0])
+    logout(app)
+
+
+# --- moving to another tab
+
+
+def two_tabs(window: TerminalWindow) -> tuple[Tab, Tab]:
+    """A first tab split in two, and a second one with a single pane; the first one shown."""
+    window.split(window.active_pane(), Gtk.Orientation.HORIZONTAL)
+    window.add_tab(cwd='/usr')
+    window.notebook.set_current_page(0)
+    first_tab, second_tab = window.tabs()
+    return first_tab, second_tab
+
+
+def pane_counts(window: TerminalWindow) -> list[int]:
+    return [len(tab.panes()) for tab in window.tabs()]
+
+
+def move_targets(section: Gio.Menu) -> list[str]:
+    """The tab ids a "Move to Tab" section of a menu offers; empty when it is not there."""
+    if not section.get_n_items():
+        return []
+    assert section.get_item_attribute_value(0, 'label', None).unpack() == 'Move to Tab'
+    submenu = section.get_item_link(0, 'submenu')
+    return [str(submenu.get_item_attribute_value(i, 'target', None).unpack()) for i in range(submenu.get_n_items())]
+
+
+def open_menu(arrow: Gtk.MenuButton) -> None:
+    """Open a ⌄ menu, as a click does, and close it again; the menu is filled as it opens."""
+    arrow.set_active(True)
+    arrow.set_active(False)
+
+
+def tab_label(window: TerminalWindow, tab: Tab) -> Gtk.Widget:
+    return window.notebook.get_tab_label(tab)
+
+
+def ids(panes_: list[Pane]) -> list[str]:
+    return [pane.uuid for pane in panes_]
+
+
+@scenario
+def move_pane_to_tab(app: Application) -> Iterator[Wait]:
+    """A terminal moves to another tab with "Move to Tab" in its title row's menu, its shell still running."""
+    window = first(app)
+    first_tab, second_tab = two_tabs(window)
+    yield until_settled(app)
+    left, right = first_tab.panes()
+    (other,) = second_tab.panes()
+    pid = right.child_pid
+    open_menu(right.header.arrow)
+    results: dict[str, Any] = {'offered': move_targets(right.header.move_menu) == [second_tab.uuid]}
+    right.get_action_group('pane').activate_action('move-to-tab', GLib.Variant('s', second_tab.uuid))
+    results['counts'] = pane_counts(window)
+    results['order'] = ids(second_tab.panes()) == ids([other, right])
+    results['same_shell'] = right.child_pid == pid and right.term.get_pty() is not None
+    results['shown'] = [window.current_tab() is second_tab, window.active_pane() is right]
+    yield until_settled(app)
+    # The last terminal of a tab: the tab closes
+    open_menu(left.header.arrow)
+    left.get_action_group('pane').activate_action('move-to-tab', GLib.Variant('s', second_tab.uuid))
+    results['last_moved'] = [window.tabs() == [second_tab], ids(second_tab.panes()) == ids([other, right, left])]
+    # With a single tab, there is nowhere to move to
+    open_menu(left.header.arrow)
+    results['single_tab_offers'] = move_targets(left.header.move_menu)
+    yield until_settled(app)
+    results['shells'] = [pane.child_pid is not None for pane in second_tab.panes()]
+    results['closed'] = closed(app)
+    report(**results)
+    logout(app)
+
+
+@scenario
+def move_wide_tab(app: Application) -> Iterator[Wait]:
+    """Terminals moved where side by side would not fit go below instead: the window stays as wide."""
+    window = first(app)
+    window.resize(700, 500)
+    for _ in range(2):
+        window.split(window.active_pane(), Gtk.Orientation.HORIZONTAL)
+    window.add_tab(cwd='/usr')
+    for _ in range(2):
+        window.split(window.active_pane(), Gtk.Orientation.HORIZONTAL)
+    yield until_settled(app)
+    width = window.get_allocated_width()
+    target, source = window.tabs()
+    window.move_tab_to_tab(source, target)
+    yield until_settled(app)
+    root = target.root
+    report(
+        counts=pane_counts(window),
+        vertical=isinstance(root, Split) and root.get_orientation() == Gtk.Orientation.VERTICAL,
+        wider=window.get_allocated_width() > width,
+    )
+    logout(app)
+
+
+@scenario
+def move_tab_to_tab(app: Application) -> Iterator[Wait]:
+    """A whole tab moves with "Move to Tab" in the tab's menu; with several terminals only once agreed."""
+    window = first(app)
+    single = window.current_tab()
+    assert single is not None
+    window.add_tab(cwd='/usr')
+    window.split(window.active_pane(), Gtk.Orientation.HORIZONTAL)
+    window.add_tab(cwd='/etc')
+    single, several, target = window.tabs()
+    # Named, so the question does not depend on the shell's title
+    target.name = 'Target'
+    window.update_titles()
+    window.notebook.set_current_page(1)
+    yield until_settled(app)
+    root = several.root
+    assert isinstance(root, Split)
+    # Not too far off the middle: half as wide, each side still has to fit its title row
+    root.set_position(round(root.span() * 0.45))
+    yield Wait('the split to be at 45 %', lambda: round(root.ratio(), 2) == 0.45)
+    window.notebook.set_current_page(0)
+    yield until_settled(app)
+    pids = [pane.child_pid or 0 for tab in window.tabs() for pane in tab.panes()]
+    cancel, accept = Gtk.ResponseType.CANCEL, Gtk.ResponseType.ACCEPT
+
+    def tab_action(tab: Tab, target_tab: Tab) -> None:
+        open_menu(tab.arrow)
+        tab_label(window, tab).get_action_group('tab').activate_action(
+            'move-to-tab', GLib.Variant('s', target_tab.uuid)
+        )
+
+    open_menu(single.arrow)
+    assert single.move_menu is not None
+    results: dict[str, Any] = {'offered': move_targets(single.move_menu) == [several.uuid, target.uuid]}
+    # A single terminal moves right away
+    tab_action(single, target)
+    results['single_asked'] = answer_question(cancel)
+    results['single_moved'] = [window.tabs() == [several, target], pane_counts(window)]
+    yield until_settled(app)
+    # Several: asked first; Cancel keeps everything
+    tab_action(several, target)
+    results['several_asked'] = answer_question(cancel)
+    results['cancelled'] = [window.tabs() == [several, target], pane_counts(window)]
+    tab_action(several, target)
+    results['agreed'] = answer_question(accept) is not None
+    results['several_moved'] = [window.tabs() == [target], pane_counts(window), window.current_tab() is target]
+    yield until_settled(app)
+    results['same_shells'] = sorted(pane.child_pid or 0 for pane in target.panes()) == sorted(pids)
+    results['layouts'] = layouts(app)
+    report(**results)
+    logout(app)
+
+
+@scenario
+def drag_pane_to_tab(app: Application) -> Iterator[Wait]:
+    """Dragging a terminal's title row onto another tab's label moves it there; its own tab's label does nothing."""
+    window = first(app)
+    first_tab, second_tab = two_tabs(window)
+    yield until_settled(app)
+    left, right = first_tab.panes()
+    pid = right.child_pid
+
+    def centre(tab: Tab) -> tuple[int, int]:
+        label = tab_label(window, tab)
+        x, y = label.translate_coordinates(window, 0, 0)
+        return x + label.get_allocated_width() // 2, y + label.get_allocated_height() // 2
+
+    def highlighted() -> list[bool]:
+        return [
+            tab_label(window, tab).get_child().get_style_context().has_class('tileminal-tab-drop')
+            for tab in window.tabs()
+        ]
+
+    before = layouts(app)
+    results: dict[str, Any] = {'own_tab_highlight': drag_to(window, right, *centre(first_tab), highlighted)}
+    results['own_tab_unchanged'] = layouts(app) == before
+    yield until_settled(app)
+    results['highlight'] = drag_to(window, right, *centre(second_tab), highlighted)
+    results['after'] = highlighted()
+    results['counts'] = pane_counts(window)
+    results['moved'] = [right in second_tab.panes(), right.child_pid == pid, window.current_tab() is second_tab]
+    results['left_stays'] = left in first_tab.panes()
+    report(**results)
+    yield until_settled(app)
     logout(app)
 
 

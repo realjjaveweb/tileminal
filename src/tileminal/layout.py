@@ -7,7 +7,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from tileminal import APP_NAME
-from tileminal._gi import GLib, Gtk, Pango
+from tileminal._gi import Gio, GLib, Gtk, Pango
 from tileminal.files import shorten_home
 from tileminal.model import ACTIVE_PANE_KEY, AUTO_TAB_NAME, Node, node_ratio
 from tileminal.pane import Pane
@@ -99,6 +99,8 @@ class Tab(Gtk.Box):
         self.hidden: list[Gtk.Widget] = []
         self.label = Gtk.Label(label='', ellipsize=Pango.EllipsizeMode.END, max_width_chars=30)
         self.arrow: Gtk.MenuButton | None = None
+        # The "Move to Tab" part of the tab's menu, filled when the menu opens
+        self.move_menu: Gio.Menu | None = None
         self.set_root(root)
         self.show()
 
@@ -190,3 +192,26 @@ def replace_child(parent: Gtk.Widget, old: Gtk.Widget, make_new: Callable[[], Gt
     elif isinstance(parent, Tab):
         parent.remove(old)
         parent.set_root(make_new())
+
+
+def take_out(widget: Gtk.Widget) -> None:
+    """Detach ``widget`` from where it is. Out of a split, the other side takes the split's place; out of a
+    tab, the tab is left empty."""
+    parent = widget.get_parent()
+    if isinstance(parent, Split):
+        sibling = parent.other(widget)
+        parent.remove(widget)
+        parent.remove(sibling)
+        replace_child(parent.get_parent(), parent, lambda: sibling)
+        parent.destroy()
+    elif parent is not None:
+        parent.remove(widget)
+
+
+def freeze_ratios(widget: Gtk.Widget | None) -> None:
+    """Keep the ratios of every split in ``widget`` while it is moved and gets a new size; GTK would keep
+    their positions in pixels instead."""
+    if isinstance(widget, Split):
+        widget.freeze_ratio()
+        freeze_ratios(widget.get_child1())
+        freeze_ratios(widget.get_child2())
